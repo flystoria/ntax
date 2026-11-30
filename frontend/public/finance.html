@@ -1,0 +1,2960 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+      Finance Dashboard | TailAdmin - Tailwind CSS Admin Dashboard Template
+    </title>
+  <link rel="icon" href="favicon.ico"><link href="assets/style0.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+      .ntax-attention-hero { box-sizing: border-box; width: 100%; max-width: 100%; overflow: hidden; background: linear-gradient(135deg, #eef2ff 0%, #ffffff 52%, #ecfdf3 100%); }
+      .dark .ntax-attention-hero { background: linear-gradient(135deg, rgba(70,95,255,.18), rgba(17,24,39,.92) 58%, rgba(5,150,105,.14)); }
+      .ntax-attention-list { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 100%; }
+      .ntax-attention-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 0.75rem 0.875rem; border-radius: 0.75rem; text-decoration: none; overflow: hidden; }
+      .ntax-attention-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 0.75rem; }
+      .ntax-attention-content { flex: 1 1 0%; min-width: 0; max-width: 100%; overflow: hidden; display: flex; flex-direction: column; }
+      .ntax-attention-title { display: block; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ntax-attention-subtitle { display: block; font-size: 0.75rem; line-height: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+      .ntax-attention-arrow { flex: 0 0 auto; margin-left: auto; padding-left: 0.25rem; font-size: 1.125rem; line-height: 1; color: #9ca3af; }
+    </style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="assets/ntax-db.js?v=20261013T"></script>
+    <script defer src="assets/ntax-pages-controller.js?v=20261012T"></script>
+    <script defer src="assets/sync-tailadmin-header.js?v=20261012T"></script>
+    <script>
+      document.addEventListener('alpine:init', () => {
+        Alpine.magic('t', () => (key) => {
+          const translations = {
+            'sidebar.groups.menu': 'MENU',
+            'sidebar.groups.support': 'SUPPORT',
+            'sidebar.groups.others': 'OTHERS',
+            'sidebar.items.dashboard': 'Dashboard',
+            'sidebar.items.aiAssistant': 'AI Assistant',
+            'sidebar.items.ecommerce': 'E-commerce',
+            'sidebar.items.calendar': 'Calendar',
+            'sidebar.items.userProfile': 'User Profile',
+            'sidebar.items.task': 'Task',
+            'sidebar.items.forms': 'Forms',
+            'sidebar.items.tables': 'Tables',
+            'sidebar.items.pages': 'Pages',
+            'sidebar.items.layouts': 'Layouts',
+            'sidebar.items.chat': 'Chat',
+            'sidebar.items.supportTicket': 'Support Ticket',
+            'sidebar.items.email': 'Email',
+
+            'finance.totalBalanceOverview.title': 'Total Balance',
+            'finance.totalBalanceOverview.overview': 'Overview of your current funds',
+            'finance.totalBalanceOverview.thanLastMonth': 'than last month',
+            'finance.totalBalanceOverview.primaryAccount': 'Primary Account:',
+            'finance.totalBalanceOverview.seeDetails': 'See Details',
+            'finance.totalBalanceOverview.transfer': 'Transfer',
+            'finance.totalBalanceOverview.received': 'Received',
+
+            'finance.stats.totalBalance': 'Total Balance',
+            'finance.stats.monthlyIncome': 'Monthly Income',
+            'finance.stats.totalSpent': 'Total Spent',
+            'finance.stats.savingRate': 'Saving Rate',
+            'finance.stats.goalProgress': 'Goal: 30% - 3.9% to go',
+            'finance.stats.thanLastMonth': 'than last month',
+
+            'finance.cashflow.title': 'Cashflow Overview',
+            'finance.cashflow.totalRevenue': 'Total Revenue',
+            'finance.cashflow.income': 'Income',
+            'finance.cashflow.expense': 'Expense',
+
+            'finance.spending.title': 'Spending',
+            'finance.spending.total': 'Total',
+            'finance.spending.yearly': 'Yearly',
+            'finance.spending.monthly': 'Monthly',
+            'finance.spending.categories.activity': 'Activity',
+            'finance.spending.categories.onlinePurchases': 'Online Purchases',
+            'finance.spending.categories.groceries': 'Groceries',
+            'finance.spending.categories.digitalGoods': 'Digital Goods',
+            'finance.spending.categories.stationery': 'Stationery',
+            'finance.spending.categories.others': 'Others',
+
+            'finance.quickSend.title': 'Quick send',
+            'finance.quickSend.sendFrom': 'Send From',
+            'finance.quickSend.currency': 'Currency',
+            'finance.quickSend.amount': 'Amount',
+            'finance.quickSend.sendMoney': 'Send Money',
+
+            'finance.myCards.title': 'My Cards',
+            'finance.myCards.addCard': 'Add Card',
+            'finance.myCards.virtualCard': 'Virtual Card',
+
+            'finance.recentTransactions.title': 'Recent Transactions',
+            'finance.myCards.recentTransactions': 'Recent Transactions',
+            'finance.transactionsTable.title': 'Recent Transactions',
+            'finance.transactionsTable.searchPlaceholder': 'Search...',
+            'finance.transactionsTable.filter': 'Filter',
+            'finance.transactionsTable.columns.orderId': 'Order ID',
+            'finance.transactionsTable.columns.activity': 'Activity',
+            'finance.transactionsTable.columns.price': 'Price',
+            'finance.transactionsTable.columns.date': 'Date',
+            'finance.transactionsTable.columns.status': 'Status',
+            'finance.transactionsTable.activities.hotelBooking': 'Hotel Booking',
+            'finance.transactionsTable.activities.onlineShopping': 'Online Shopping',
+            'finance.transactionsTable.activities.gamePurchase': 'Game Purchase',
+            'finance.transactionsTable.activities.utilityBillPayment': 'Utility Bill Payment',
+            'finance.transactionsTable.activities.onlineCourseEnrollment': 'Online Course Enrollment',
+            'finance.transactionsTable.statuses.completed': 'Completed',
+            'finance.transactionsTable.statuses.inProgress': 'In Progress',
+
+            'common.seeAll': 'See All Transactions',
+            'common.viewMore': 'View More',
+            'common.delete': 'Delete'
+          };
+          if (translations[key]) return translations[key];
+          const parts = key.split('.');
+          const last = parts[parts.length - 1];
+          return last.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        });
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        // Chart 33: Sparkline Total Balance
+        const el33 = document.getElementById('chartThirtyThree');
+        if (el33) {
+          el33.innerHTML = '';
+          const options33 = {
+            series: [{ name: 'Balance', data: [15, 22, 18, 28, 24, 35, 30, 42, 38, 45, 40, 52] }],
+            chart: { type: 'area', height: 70, sparkline: { enabled: true } },
+            colors: ['#465fff'],
+            stroke: { curve: 'smooth', width: 2.5 },
+            fill: {
+              type: 'gradient',
+              gradient: { shadeIntensity: 1, opacityFrom: 0.45, opacityTo: 0, stops: [0, 90, 100] }
+            },
+            tooltip: { enabled: false }
+          };
+          new ApexCharts(el33, options33).render();
+        }
+
+        // Chart 31: Cashflow Overview Stacked Bars
+        const el31 = document.getElementById('chartThirtyOne');
+        if (el31) {
+          el31.innerHTML = '';
+          let initialTxs = [];
+          try {
+            if (window.NtaxDB && typeof window.NtaxDB.getTransactions === 'function') {
+              initialTxs = window.NtaxDB.getTransactions();
+            }
+            if (!initialTxs.length) {
+              initialTxs = JSON.parse(localStorage.getItem('ntax_imported_transactions') || '[]');
+            }
+            if (!initialTxs.length) {
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('ntax_db_store_')) {
+                  const s = JSON.parse(localStorage.getItem(k) || '{}');
+                  if (s.transactions && s.transactions.length > 0) {
+                    initialTxs = s.transactions;
+                    break;
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+
+          const incArr = new Array(12).fill(0);
+          const expArr = new Array(12).fill(0);
+          const mn = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+          initialTxs.forEach(t => {
+            let m = -1;
+            if (t.date) {
+              const d = new Date(t.date);
+              if (!isNaN(d.getTime())) m = d.getMonth();
+              else {
+                const s = String(t.date).toLowerCase();
+                for (let i = 0; i < 12; i++) { if (s.includes(mn[i])) { m = i; break; } }
+              }
+            }
+            if (m < 0 || m > 11) m = new Date().getMonth();
+            const val = Math.abs(Number(t.amount || 0));
+            if ((t.type || '').toLowerCase() === 'credit') incArr[m] += val;
+            else expArr[m] += val;
+          });
+
+          const options31 = {
+            series: [
+              { name: 'Income', data: incArr },
+              { name: 'Expense', data: expArr }
+            ],
+            chart: {
+              type: 'bar',
+              height: 250,
+              stacked: true,
+              toolbar: { show: false },
+              zoom: { enabled: false }
+            },
+            plotOptions: {
+              bar: { horizontal: false, columnWidth: '38%', borderRadius: 4 }
+            },
+            colors: ['#465fff', '#93c5fd'],
+            dataLabels: { enabled: false },
+            xaxis: {
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+              axisBorder: { show: false },
+              axisTicks: { show: false },
+              labels: { style: { colors: '#9ca3af', fontSize: '12px' } }
+            },
+            yaxis: {
+              labels: {
+                formatter: (val) => {
+                  if (val >= 1000000) return '₦' + (val / 1000000).toFixed(1) + 'M';
+                  if (val >= 1000) return '₦' + Math.round(val / 1000) + 'K';
+                  return '₦' + val;
+                },
+                style: { colors: '#9ca3af', fontSize: '12px' }
+              }
+            },
+            tooltip: {
+              shared: true,
+              intersect: false,
+              y: {
+                formatter: (val) => '₦' + Number(val).toLocaleString('en-NG')
+              }
+            },
+            grid: { borderColor: '#f3f4f6', strokeDashArray: 4 },
+            legend: { show: false }
+          };
+          window.chart31 = new ApexCharts(el31, options31);
+          window.chart31.render();
+        }
+
+        // Chart 32: Spending Horizontal Stacked Bar
+        const el32 = document.getElementById('chartThirtyTwo');
+        if (el32) {
+          el32.innerHTML = '';
+          const options32 = {
+            series: [
+              { name: 'Activity', data: [35] },
+              { name: 'Groceries', data: [20] },
+              { name: 'Stationery', data: [15] },
+              { name: 'Online Purchases', data: [12] },
+              { name: 'Digital Goods', data: [10] },
+              { name: 'Others', data: [8] }
+            ],
+            chart: {
+              type: 'bar',
+              height: 40,
+              stacked: true,
+              stackType: '100%',
+              toolbar: { show: false },
+              sparkline: { enabled: true }
+            },
+            plotOptions: {
+              bar: { horizontal: true, barHeight: '100%', borderRadius: 4 }
+            },
+            colors: ['#465fff', '#60a5fa', '#38bdf8', '#c084fc', '#f472b6', '#94a3b8'],
+            tooltip: { enabled: true }
+          };
+          new ApexCharts(el32, options32).render();
+        }
+      });
+    </script>
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#465fff">
+  </head>
+  <body
+    x-data="{ page: 'finance', 'loaded': false, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode')) ?? false;
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+  x-show="loaded"
+  x-init="window.addEventListener('DOMContentLoaded', () => { loaded = false })"
+  class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+>
+  <div
+    class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+  ></div>
+</div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <aside
+        :class="sidebarToggle ? 'translate-x-0 xl:w-22.5' : '-translate-x-full rtl:translate-x-full'"
+        class="sidebar fixed top-0 left-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-auto border-r border-gray-200 bg-white px-5 transition-all duration-300 xl:static xl:translate-x-0 rtl:right-0 rtl:left-auto rtl:border-r-0 rtl:border-l dark:border-gray-800 dark:bg-black"
+        @click.outside="if (window.innerWidth < 1280) sidebarToggle = false"
+      >
+        <!-- SIDEBAR HEADER -->
+        <div
+          :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+          class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+        >
+          <a href="index.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <img class="dark:hidden" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+              <img class="hidden dark:block" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+            </span>
+            <img class="logo-icon h-9 w-9 object-contain" :class="sidebarToggle ? 'xl:block' : 'hidden'" src="assets/ntax-logo.png" alt="NTAX logo mark" />
+          </a>
+        </div>
+        <!-- SIDEBAR HEADER -->
+
+        <div class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
+          <!-- Sidebar Menu -->
+          <nav>
+            <!-- Menu Group -->
+            <div>
+              <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
+                <span class="menu-group-title" :class="sidebarToggle ? 'xl:hidden' : ''">MENU</span>
+              </h3>
+
+              <ul class="mb-6 flex flex-col gap-1">
+                <!-- Overview (Standalone) -->
+                <li>
+                  <a
+                    href="dashboard.html"
+                    class="menu-item group menu-item-active"
+                  >
+                    <svg class="menu-item-icon-active" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 3.25C4.25736 3.25 3.25 4.25736 3.25 5.5V8.99998C3.25 10.2426 4.25736 11.25 5.5 11.25H9C10.2426 11.25 11.25 10.2426 11.25 8.99998V5.5C11.25 4.25736 10.2426 3.25 9 3.25H5.5ZM4.75 5.5C4.75 5.08579 5.08579 4.75 5.5 4.75H9C9.41421 4.75 9.75 5.08579 9.75 5.5V8.99998C9.75 9.41419 9.41421 9.74998 9 9.74998H5.5C5.08579 9.74998 4.75 9.41419 4.75 8.99998V5.5ZM5.5 12.75C4.25736 12.75 3.25 13.7574 3.25 15V18.5C3.25 19.7426 4.25736 20.75 5.5 20.75H9C10.2426 20.75 11.25 19.7427 11.25 18.5V15C11.25 13.7574 10.2426 12.75 9 12.75H5.5ZM4.75 15C4.75 14.5858 5.08579 14.25 5.5 14.25H9C9.41421 14.25 9.75 14.5858 9.75 15V18.5C9.75 18.9142 9.41421 19.25 9 19.25H5.5C5.08579 19.25 4.75 18.9142 4.75 18.5V15ZM12.75 5.5C12.75 4.25736 13.7574 3.25 15 3.25H18.5C19.7426 3.25 20.75 4.25736 20.75 5.5V8.99998C20.75 10.2426 19.7426 11.25 18.5 11.25H15C13.7574 11.25 12.75 10.2426 12.75 8.99998V5.5ZM15 4.75C14.5858 4.75 14.25 5.08579 14.25 5.5V8.99998C14.25 9.41419 14.5858 9.74998 15 9.74998H18.5C18.9142 9.74998 19.25 9.41419 19.25 8.99998V5.5C19.25 5.08579 18.9142 4.75 18.5 4.75H15ZM15 12.75C13.7574 12.75 12.75 13.7574 12.75 15V18.5C12.75 19.7426 13.7574 20.75 15 20.75H18.5C19.7426 20.75 20.75 19.7427 20.75 18.5V15C20.75 13.7574 19.7426 12.75 18.5 12.75H15ZM14.25 15C14.25 14.5858 14.5858 14.25 15 14.25H18.5C18.9142 14.25 19.25 14.5858 19.25 15V18.5C19.25 18.9142 18.9142 19.25 18.5 19.25H15C14.5858 19.25 14.25 18.9142 14.25 18.5V15Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Overview</span>
+                  </a>
+                </li>
+
+                <!-- Tax Clarity (Standalone) -->
+                <li>
+                  <a
+                    href="tax-clarity.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 19.5V13.5M10 19.5V8.5M16 19.5V11.5M22 19.5V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Tax Clarity</span>
+                  </a>
+                </li>
+
+                <!-- ntax ai (Standalone with AI Assistant Icon) -->
+                <li>
+                  <a
+                    href="ntax-ai.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18.75 2.42969V7.70424M9.42261 13.673C10.0259 14.4307 10.9562 14.9164 12 14.9164C13.0438 14.9164 13.9742 14.4307 14.5775 13.673M20 12V18.5C20 19.3284 19.3284 20 18.5 20H5.5C4.67157 20 4 19.3284 4 18.5V12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M18.75 2.42969V2.43969M9.50391 9.875L9.50391 9.885M14.4961 9.875V9.885" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">ntax ai</span>
+                    <span :class="sidebarToggle ? 'xl:hidden' : ''" class="absolute right-3 flex items-center gap-1 rtl:right-auto rtl:left-3">
+                      <span class="menu-dropdown-badge menu-dropdown-badge-active">New</span>
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Refunds (Standalone) -->
+                <li>
+                  <a
+                    href="refunds.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 12V7C4 5.89543 4.89543 5 6 5H18C19.1046 5 20 5.89543 20 7V17C20 18.1046 19.1046 19 18 19H12"/>
+                      <path d="M7 16L4 19L7 22"/>
+                      <path d="M4 19H11C12.6569 19 14 17.6569 14 16C14 14.3431 12.6569 13 11 13H8"/>
+                      <circle cx="12" cy="9" r="1.5" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Refunds</span>
+                  </a>
+                </li>
+
+                <!-- Transactions (Standalone) -->
+                <li>
+                  <a
+                    href="transactions.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2.31641 4H3.49696C4.24468 4 4.87822 4.55068 4.98234 5.29112L5.13429 6.37161M5.13429 6.37161L6.23641 14.2089C6.34053 14.9493 6.97407 15.5 7.72179 15.5L17.0833 15.5C17.6803 15.5 18.2205 15.146 18.4587 14.5986L21.126 8.47023C21.5572 7.4795 20.8312 6.37161 19.7507 6.37161H5.13429Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M7.7832 19.5H7.7932M16.3203 19.5H16.3303" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Transactions</span>
+                  </a>
+                </li>
+
+                <!-- File Manager (Standalone with Pages Icon) -->
+                <li>
+                  <a
+                    href="documents.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M8.50391 4.25C8.50391 3.83579 8.83969 3.5 9.25391 3.5H15.2777C15.4766 3.5 15.6674 3.57902 15.8081 3.71967L18.2807 6.19234C18.4214 6.333 18.5004 6.52376 18.5004 6.72268V16.75C18.5004 17.1642 18.1646 17.5 17.7504 17.5H16.248V17.4993H14.748V17.5H9.25391C8.83969 17.5 8.50391 17.1642 8.50391 16.75V4.25ZM14.748 19H9.25391C8.01126 19 7.00391 17.9926 7.00391 16.75V6.49854H6.24805C5.83383 6.49854 5.49805 6.83432 5.49805 7.24854V19.75C5.49805 20.1642 5.83383 20.5 6.24805 20.5H13.998C14.4123 20.5 14.748 20.1642 14.748 19.75L14.748 19ZM7.00391 4.99854V4.25C7.00391 3.00736 8.01127 2 9.25391 2H15.2777C15.8745 2 16.4468 2.23705 16.8687 2.659L19.3414 5.13168C19.7634 5.55364 20.0004 6.12594 20.0004 6.72268V16.75C20.0004 17.9926 18.9931 19 17.7504 19H16.248L16.248 19.75C16.248 20.9926 15.2407 22 13.998 22H6.24805C5.00541 22 3.99805 20.9926 3.99805 19.75V7.24854C3.99805 6.00589 5.00541 4.99854 6.24805 4.99854H7.00391Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Documents</span>
+                  </a>
+                </li>
+
+                <!-- Integrations (Standalone with Connectors/Links Icon) -->
+                <li>
+                  <a
+                    href="integrations.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Integrations</span>
+                  </a>
+                </li>
+
+                <!-- Calendar (Standalone) -->
+                <li>
+                  <a
+                    href="calendar.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M8 2C8.41421 2 8.75 2.33579 8.75 2.75V3.75H15.25V2.75C15.25 2.33579 15.5858 2 16 2C16.4142 2 16.75 2.33579 16.75 2.75V3.75H18.5C19.7426 3.75 20.75 4.75736 20.75 6V9V19C20.75 20.2426 19.7426 21.25 18.5 21.25H5.5C4.25736 21.25 3.25 20.2426 3.25 19V9V6C3.25 4.75736 4.25736 3.75 5.5 3.75H7.25V2.75C7.25 2.33579 7.58579 2 8 2ZM8 5.25H5.5C5.08579 5.25 4.75 5.58579 4.75 6V8.25H19.25V6C19.25 5.58579 18.9142 5.25 18.5 5.25H16H8ZM19.25 9.75H4.75V19C4.75 19.4142 5.08579 19.75 5.5 19.75H18.5C18.9142 19.75 19.25 19.4142 19.25 19V9.75Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Calendar</span>
+                  </a>
+                </li>
+
+                <!-- User Profile (Standalone) -->
+                <li>
+                  <a
+                    href="profile.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.5C7.30558 3.5 3.5 7.30558 3.5 12C3.5 14.1526 4.3002 16.1184 5.61936 17.616C6.17279 15.3096 8.24852 13.5955 10.7246 13.5955H13.2746C15.7509 13.5955 17.8268 15.31 18.38 17.6167C19.6996 16.119 20.5 14.153 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5ZM17.0246 18.8566V18.8455C17.0246 16.7744 15.3457 15.0955 13.2746 15.0955H10.7246C8.65354 15.0955 6.97461 16.7744 6.97461 18.8455V18.856C8.38223 19.8895 10.1198 20.5 12 20.5C13.8798 20.5 15.6171 19.8898 17.0246 18.8566ZM2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12ZM11.9991 7.25C10.8847 7.25 9.98126 8.15342 9.98126 9.26784C9.98126 10.3823 10.8847 11.2857 11.9991 11.2857C13.1135 11.2857 14.0169 10.3823 14.0169 9.26784C14.0169 8.15342 13.1135 7.25 11.9991 7.25ZM8.48126 9.26784C8.48126 7.32499 10.0563 5.75 11.9991 5.75C13.9419 5.75 15.5169 7.32499 15.5169 9.26784C15.5169 11.2107 13.9419 12.7857 11.9991 12.7857C10.0563 12.7857 8.48126 11.2107 8.48126 9.26784Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">User Profile</span>
+                  </a>
+                </li>
+
+                <!-- Task (Standalone) -->
+                <li>
+                  <a
+                    href="task-list.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M7.75586 5.50098C7.75586 5.08676 8.09165 4.75098 8.50586 4.75098H18.4985C18.9127 4.75098 19.2485 5.08676 19.2485 5.50098L19.2485 15.4956C19.2485 15.9098 18.9127 16.2456 18.4985 16.2456H8.50586C8.09165 16.2456 7.75586 15.9098 7.75586 15.4956V5.50098ZM8.50586 3.25098C7.26322 3.25098 6.25586 4.25834 6.25586 5.50098V6.26318H5.50195C4.25931 6.26318 3.25195 7.27054 3.25195 8.51318V18.4995C3.25195 19.7422 4.25931 20.7495 5.50195 20.7495H15.4883C16.7309 20.7495 17.7383 19.7421 17.7383 18.4995L17.7383 17.7456H18.4985C19.7411 17.7456 20.7485 16.7382 20.7485 15.4956L20.7485 5.50097C20.7485 4.25833 19.7411 3.25098 18.4985 3.25098H8.50586ZM16.2383 17.7456H8.50586C7.26322 17.7456 6.25586 16.7382 6.25586 15.4956V7.76318H5.50195C5.08774 7.76318 4.75195 8.09897 4.75195 8.51318V18.4995C4.75195 18.9137 5.08774 19.2495 5.50195 19.2495H15.4883C15.9025 19.2495 16.2383 18.9137 16.2383 18.4995L16.2383 17.7456Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Task</span>
+                  </a>
+                </li>
+
+                <!-- Maps (Standalone) -->
+                <li>
+                  <a
+                    href="maps.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M8.87646 19.4561C8.99463 19.4563 9.11281 19.4425 9.22852 19.4147L14.771 18.0845C14.889 18.0561 15.0095 18.0423 15.13 18.0431C15.2468 18.0438 15.3636 18.0581 15.4779 18.0861L19.3927 19.0448C20.3377 19.2763 21.2495 18.5608 21.2495 17.5879V7.17656C21.2495 6.48557 20.7775 5.88398 20.1063 5.71961L18.2299 5.26008M15.13 18.0431V13.158M8.87646 19.4561C8.75732 19.456 8.63819 19.4416 8.52164 19.4131L3.89319 18.2796C3.22203 18.1152 2.75 17.5136 2.75 16.8226V6.41127C2.75 5.43838 3.66185 4.7229 4.60681 4.95432L5.76839 5.2388M8.87646 19.4561V13.1446M15.2819 6.03146C15.2819 9.34375 12.0091 11.9984 12.0091 11.9984C12.0091 11.9984 8.71896 9.34375 8.71896 6.03146C8.71896 4.21916 10.1881 2.75 12.0004 2.75C13.8127 2.75 15.2819 4.21916 15.2819 6.03146Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M12 6.03125H12.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Maps</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Support Group -->
+            <div>
+              <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
+                <span class="menu-group-title" :class="sidebarToggle ? 'xl:hidden' : ''">Support</span>
+              </h3>
+              <ul class="mb-6 flex flex-col gap-1">
+                <!-- Chat (Standalone) -->
+                <li>
+                  <a
+                    href="chat.html"
+                    class="menu-item group menu-item-inactive"
+                  >
+                    <svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M4.00002 12.0957C4.00002 7.67742 7.58174 4.0957 12 4.0957C16.4183 4.0957 20 7.67742 20 12.0957C20 16.514 16.4183 20.0957 12 20.0957H5.06068L6.34317 18.8132C6.48382 18.6726 6.56284 18.4818 6.56284 18.2829C6.56284 18.084 6.48382 17.8932 6.34317 17.7526C4.89463 16.304 4.00002 14.305 4.00002 12.0957ZM12 2.5957C6.75332 2.5957 2.50002 6.849 2.50002 12.0957C2.50002 14.4488 3.35633 16.603 4.77303 18.262L2.71969 20.3154C2.50519 20.5299 2.44103 20.8525 2.55711 21.1327C2.6732 21.413 2.94668 21.5957 3.25002 21.5957H12C17.2467 21.5957 21.5 17.3424 21.5 12.0957C21.5 6.849 17.2467 2.5957 12 2.5957ZM7.62502 10.8467C6.93467 10.8467 6.37502 11.4063 6.37502 12.0967C6.37502 12.787 6.93467 13.3467 7.62502 13.3467H7.62512C8.31548 13.3467 8.87512 12.787 8.87512 12.0967C8.87512 11.4063 8.31548 10.8467 7.62512 10.8467H7.62502ZM10.75 12.0967C10.75 11.4063 11.3097 10.8467 12 10.8467H12.0001C12.6905 10.8467 13.2501 11.4063 13.2501 12.0967C13.2501 12.787 12.6905 13.3467 12.0001 13.3467H12C11.3097 13.3467 10.75 12.787 10.75 12.0967ZM16.375 10.8467C15.6847 10.8467 15.125 11.4063 15.125 12.0967C15.125 12.787 15.6847 13.3467 16.375 13.3467H16.3751C17.0655 13.3467 17.6251 12.787 17.6251 12.0967C17.6251 11.4063 17.0655 10.8467 16.375 10.8467H16.375Z" fill="currentColor"/>
+                    </svg>
+                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Chat</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+  :class="sidebarToggle ? 'block xl:hidden' : 'hidden'"
+  class="fixed z-50 h-screen w-full bg-gray-900/50"
+></div>
+<!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white xl:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
+            <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:py-4 xl:justify-normal xl:border-b-0 xl:px-0 dark:border-gray-800">
+              <!-- Hamburger Toggle BTN -->
+              <button
+                :class="sidebarToggle ? 'xl:bg-transparent dark:xl:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 xl:h-11 xl:w-11 xl:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <svg class="hidden fill-current xl:block" width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M0.583252 1C0.583252 0.585788 0.919038 0.25 1.33325 0.25H14.6666C15.0808 0.25 15.4166 0.585786 15.4166 1C15.4166 1.41421 15.0808 1.75 14.6666 1.75L1.33325 1.75C0.919038 1.75 0.583252 1.41422 0.583252 1ZM0.583252 11C0.583252 10.5858 0.919038 10.25 1.33325 10.25L14.6666 10.25C15.0808 10.25 15.4166 10.5858 15.4166 11C15.4166 11.4142 15.0808 11.75 14.6666 11.75L1.33325 11.75C0.919038 11.75 0.583252 11.4142 0.583252 11ZM1.33325 5.25C0.919038 5.25 0.583252 5.58579 0.583252 6C0.583252 6.41421 0.919038 6.75 1.33325 6.75L7.99992 6.75C8.41413 6.75 8.74992 6.41421 8.74992 6C8.74992 5.58579 8.41413 5.25 7.99992 5.25L1.33325 5.25Z" fill=""/>
+                </svg>
+                <svg :class="sidebarToggle ? 'hidden' : 'block xl:hidden'" class="fill-current xl:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M3.25 6C3.25 5.58579 3.58579 5.25 4 5.25L20 5.25C20.4142 5.25 20.75 5.58579 20.75 6C20.75 6.41421 20.4142 6.75 20 6.75L4 6.75C3.58579 6.75 3.25 6.41422 3.25 6ZM3.25 18C3.25 17.5858 3.58579 17.25 4 17.25L20 17.25C20.4142 17.25 20.75 17.5858 20.75 18C20.75 18.4142 20.4142 18.75 20 18.75L4 18.75C3.58579 18.75 3.25 18.4142 3.25 18ZM4 11.25C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75L12 12.75C12.4142 12.75 12.75 12.4142 12.75 12C12.75 11.5858 12.4142 11.25 12 11.25L4 11.25Z" fill=""/>
+                </svg>
+              </button>
+              <a href="index.html" class="xl:hidden">
+                <img class="dark:hidden" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+                <img class="hidden dark:block" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+              </a>
+              <div class="hidden xl:block">
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center rtl:right-4 rtl:left-auto">
+                    <svg class="fill-gray-500 dark:fill-gray-400" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z" fill=""/>
+                    </svg>
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Search or type command..."
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-72 rtl:pr-12 rtl:pl-14 dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30"
+                  />
+                  <button class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs tracking-[-0.2px] text-gray-500 rtl:right-auto rtl:left-2.5 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
+                    <span> ⌘ </span>
+                    <span> K </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 px-3 py-2 sm:gap-4 xl:px-0">
+              <!-- Dark Mode Toggler -->
+              <button
+                class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                @click.prevent="darkMode = window.ntaxToggleTheme()"
+              >
+                <svg class="hidden dark:block" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M10 2.5C10.4142 2.5 10.75 2.83579 10.75 3.25V4.75C10.75 5.16421 10.4142 5.5 10 5.5C9.58579 5.5 9.25 5.16421 9.25 4.75V3.25C9.25 2.83579 9.58579 2.5 10 2.5ZM10 14.5C10.4142 14.5 10.75 14.8358 10.75 15.25V16.75C10.75 17.1642 10.4142 17.5 10 17.5C9.58579 17.5 9.25 17.1642 9.25 16.75V15.25C9.25 14.8358 9.58579 14.5 10 14.5ZM4.75 10C4.75 9.58579 5.16421 9.25 5.57843 9.25H4.07843C3.66421 9.25 3.32843 9.58579 3.32843 10C3.32843 10.4142 3.66421 10.75 4.07843 10.75H5.57843C5.16421 10.75 4.75 10.4142 4.75 10ZM16.6716 10C16.6716 9.58579 17.0074 9.25 17.4216 9.25H15.9216C15.5074 9.25 15.1716 9.58579 15.1716 10C15.1716 10.4142 15.5074 10.75 15.9216 10.75H17.4216C17.0074 10.75 16.6716 10.4142 16.6716 10Z" fill="currentColor"/>
+                  <path d="M10 6.5C8.067 6.5 6.5 8.067 6.5 10C6.5 11.933 8.067 13.5 10 13.5C11.933 13.5 13.5 11.933 13.5 10C13.5 8.067 11.933 6.5 10 6.5Z" fill="currentColor"/>
+                </svg>
+                <svg class="dark:hidden" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" fill="currentColor"/>
+                </svg>
+              </button>
+
+              <!-- Notification Menu Area -->
+              <div class="relative" x-data="{ dropdownOpen: false, notifying: true }" @click.outside="dropdownOpen = false">
+                <button
+                  type="button"
+                  aria-label="Notifications"
+                  class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                  @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                >
+                  <span :class="!notifying ? 'hidden' : 'flex'" class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400 rtl:right-auto rtl:left-0">
+                    <span class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
+                  </span>
+                  <svg class="fill-current" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10.75 2.29248C10.75 1.87827 10.4143 1.54248 10 1.54248C9.58583 1.54248 9.25004 1.87827 9.25004 2.29248V2.83613C6.08266 3.20733 3.62504 5.9004 3.62504 9.16748V14.4591H3.33337C2.91916 14.4591 2.58337 14.7949 2.58337 15.2091C2.58337 15.6234 2.91916 15.9591 3.33337 15.9591H4.37504H15.625H16.6667C17.0809 15.9591 17.4167 15.6234 17.4167 15.2091C17.4167 14.7949 17.0809 14.4591 16.6667 14.4591H16.375V9.16748C16.375 5.9004 13.9174 3.20733 10.75 2.83613V2.29248ZM14.875 14.4591V9.16748C14.875 6.47509 12.6924 4.29248 10 4.29248C7.30765 4.29248 5.12504 6.47509 5.12504 9.16748V14.4591H14.875ZM8.00004 17.7085C8.00004 18.1228 8.33583 18.4585 8.75004 18.4585H11.25C11.6643 18.4585 12 18.1228 12 17.7085C12 17.2943 11.6643 16.9585 11.25 16.9585H8.75004C8.33583 16.9585 8.00004 17.2943 8.00004 17.7085Z" fill=""/>
+                  </svg>
+                </button>
+                <div x-show="dropdownOpen" class="shadow-theme-lg absolute right-0 mt-4.25 flex h-120 w-87.5 flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900" style="display:none">
+                  <div class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+                    <h5 class="text-lg font-semibold text-gray-800 dark:text-white/90">Notification</h5>
+                    <button type="button" aria-label="Close notifications" @click="dropdownOpen = false" class="text-gray-500 dark:text-gray-400">×</button>
+                  </div>
+                  <ul class="custom-scrollbar flex h-auto flex-col overflow-y-auto">
+                    <template x-for="notification in [
+                      { name: 'Terry Franci', time: '5 min ago', status: 'success' },
+                      { name: 'Alena Franci', time: '8 min ago', status: 'success' },
+                      { name: 'Jocelyn Kenter', time: '15 min ago', status: 'success' },
+                      { name: 'Brandon Philips', time: '1 hr ago', status: 'error' }
+                    ]" :key="notification.name">
+                      <li>
+                        <a href="#" class="flex gap-3 rounded-lg border-b border-gray-100 p-3 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5">
+                          <span class="relative z-1 block h-10 w-full max-w-10 rounded-full">
+                            <img src="assets/image13.png" alt="User" class="overflow-hidden rounded-full" />
+                            <span :class="notification.status === 'error' ? 'bg-error-500' : 'bg-success-500'" class="absolute right-0 bottom-0 z-10 h-2.5 w-full max-w-2.5 rounded-full border-[1.5px] border-white dark:border-gray-900"></span>
+                          </span>
+                          <span class="block">
+                            <span class="text-theme-sm mb-1.5 block text-gray-500 dark:text-gray-400"><span class="font-medium text-gray-800 dark:text-white/90" x-text="notification.name"></span> requests permission to change <span class="font-medium text-gray-800 dark:text-white/90">Project - Nganter App</span></span>
+                            <span class="text-theme-xs flex items-center gap-2 text-gray-500 dark:text-gray-400"><span>Project</span><span class="h-1 w-1 rounded-full bg-gray-400"></span><span x-text="notification.time"></span></span>
+                          </span>
+                        </a>
+                      </li>
+                    </template>
+                  </ul>
+                  <a href="#" class="text-theme-sm shadow-theme-xs mt-3 flex justify-center rounded-lg border border-gray-300 bg-white p-3 font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200">View All Notification</a>
+                </div>
+              </div>
+
+              <!-- User Profile Dropdown -->
+              <div class="relative" x-data="{ userMenuOpen: false, languageOpen: false }" @click.outside="userMenuOpen = false; languageOpen = false">
+                <button
+                  class="flex items-center gap-3 text-gray-700 dark:text-gray-400"
+                  @click.prevent="userMenuOpen = !userMenuOpen"
+                >
+                  <span class="h-11 w-11 overflow-hidden rounded-full">
+                    <img src="assets/image13.png" alt="User" />
+                  </span>
+                  <span id="dashboardProfileName" class="text-theme-sm hidden font-medium xl:inline-block">Israel</span>
+                  <svg class="hidden xl:inline-block" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M4.5 6.75L9 11.25L13.5 6.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div
+                  x-show="userMenuOpen"
+                  @click.outside="userMenuOpen = false"
+                  class="shadow-theme-lg absolute right-0 mt-3 flex w-65 flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900"
+                  style="display: none;"
+                >
+                  <div>
+                    <span id="dashboardProfileFullName" class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400">Israel</span>
+                    <span id="dashboardProfileEmail" class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400">israelsteven44@gmail.com</span>
+                  </div>
+                  <ul class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800">
+                    <li>
+                      <a href="profile.html" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                        <span>◉</span><span>Edit profile</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="profile.html" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                        <span>⚙</span><span>Profile settings</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="chat.html" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                        <span>ⓘ</span><span>Support</span>
+                      </a>
+                    </li>
+                    <li class="relative">
+                      <button type="button" @click="languageOpen = !languageOpen" class="group text-theme-sm flex max-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5">
+                        <span class="flex items-center gap-3"><span>◎</span><span>Language</span></span><span class="text-theme-xs rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 font-medium text-gray-700 dark:border-gray-800 dark:bg-white/3 dark:text-gray-300">English 🇺🇸</span>
+                      </button>
+                      <div x-show="languageOpen" class="absolute right-full top-0 z-10 mr-3 w-52 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-800 dark:bg-gray-900" style="display:none">
+                        <button type="button" class="w-full rounded-lg px-2.5 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">English 🇺🇸</button>
+                        <button type="button" class="w-full rounded-lg px-2.5 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">Arabic (Saudi)</button>
+                        <button type="button" class="w-full rounded-lg px-2.5 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">Español</button>
+                        <button type="button" class="w-full rounded-lg px-2.5 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">Deutsch</button>
+                      </div>
+                    </li>
+                    <li class="mt-2 border-t border-gray-200 pt-2 dark:border-gray-800">
+                      <button type="button" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"><span>↪</span><span>Sign out</span></button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+<!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <main>
+          <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+            <div class="space-y-5">
+              <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+                <div class="xl:col-span-6 2xl:col-span-5">
+                  <div
+  class="rounded-[18px] border border-gray-200 bg-gray-100 p-1.5 dark:border-gray-800 dark:bg-white/3"
+>
+  <div class="rounded-xl bg-white p-6 pb-8 dark:bg-gray-900">
+    <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row">
+      <div>
+        <h3
+          class="text-base font-medium text-gray-800 dark:text-white/90"
+          x-text="$t('finance.totalBalanceOverview.title')"
+        >
+          Total Balance
+        </h3>
+        <p
+          class="text-sm text-gray-500 dark:text-gray-400"
+          x-text="$t('finance.totalBalanceOverview.overview')"
+        >
+          Overview of your current funds
+        </p>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        <!-- Currency Dropdown -->
+        <div
+          class="relative"
+          x-data="{ openCurrency: false, selectedCurrency: 'USD' }"
+          @click.outside="openCurrency = false"
+        >
+          <button
+            @click="openCurrency = !openCurrency"
+            class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 shadow-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+          >
+            <!-- Trigger flag: show selected flag -->
+            <img
+              x-show="selectedCurrency === 'USD'"
+              src="assets/image19.png"
+              alt="USD"
+              class="size-4 rounded-full"
+            />
+            <img
+              x-show="selectedCurrency === 'EUR'"
+              src="assets/image20.png"
+              alt="EUR"
+              class="size-4 rounded-full"
+            />
+            <img
+              x-show="selectedCurrency === 'GBP'"
+              src="assets/image21.png"
+              alt="GBP"
+              class="size-4 rounded-full"
+            />
+            <img
+              x-show="selectedCurrency === 'JPY'"
+              src="assets/image22.png"
+              alt="JPY"
+              class="size-4 rounded-full"
+            />
+            <span x-text="selectedCurrency"></span>
+            <svg
+              :class="openCurrency ? 'rotate-180' : ''"
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4.3125 7.21875L9 11.9063L13.6875 7.21875"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <!-- Dropdown -->
+          <div
+            x-show="openCurrency"
+            class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg rtl:right-auto rtl:left-0 dark:border-gray-700 dark:bg-gray-900"
+          >
+            <!-- USD -->
+            <button
+              @click="selectedCurrency = 'USD'; openCurrency = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 shadow-xs hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedCurrency === 'USD' ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+            >
+              <img
+                src="assets/image19.png"
+                alt="USD"
+                class="o size-4 rounded-full"
+              />
+              <span>USD</span>
+              <svg
+                x-show="selectedCurrency === 'USD'"
+                class="ml-auto rtl:mr-auto rtl:ml-0"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M2.625 7L5.25 9.625L11.375 3.5"
+                  stroke="#465FFF"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <!-- EUR -->
+            <button
+              @click="selectedCurrency = 'EUR'; openCurrency = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedCurrency === 'EUR' ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+            >
+              <img
+                src="assets/image20.png"
+                alt="EUR"
+                class="size-5 rounded-full"
+              />
+              <span>EUR</span>
+              <svg
+                x-show="selectedCurrency === 'EUR'"
+                class="ml-auto rtl:mr-auto rtl:ml-0"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M2.625 7L5.25 9.625L11.375 3.5"
+                  stroke="#465FFF"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <!-- GBP -->
+            <button
+              @click="selectedCurrency = 'GBP'; openCurrency = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedCurrency === 'GBP' ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+            >
+              <img
+                src="assets/image21.png"
+                alt="GBP"
+                class="size-5 rounded-full"
+              />
+              <span>GBP</span>
+              <svg
+                x-show="selectedCurrency === 'GBP'"
+                class="ml-auto rtl:mr-auto rtl:ml-0"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M2.625 7L5.25 9.625L11.375 3.5"
+                  stroke="#465FFF"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <!-- JPY -->
+            <button
+              @click="selectedCurrency = 'JPY'; openCurrency = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedCurrency === 'JPY' ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+            >
+              <img
+                src="assets/image22.png"
+                alt="JPY"
+                class="size-5 rounded-full"
+              />
+              <span>JPY</span>
+              <svg
+                x-show="selectedCurrency === 'JPY'"
+                class="ml-auto rtl:mr-auto rtl:ml-0"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M2.625 7L5.25 9.625L11.375 3.5"
+                  stroke="#465FFF"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Date Dropdown -->
+        <div
+          class="relative"
+          x-data="{
+            openDate: false,
+            selectedDate: 'June 2026',
+            periods: ['June 2026', 'May 2026', 'Apr 2026', 'Q1 2026', 'Last 30 Days', 'Last 7 Days']
+          }"
+          @click.outside="openDate = false"
+        >
+          <button
+            @click="openDate = !openDate"
+            class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+          >
+            <span x-text="selectedDate"></span>
+            <svg
+              :class="openDate ? 'rotate-180' : ''"
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4.3125 7.21875L9 11.9063L13.6875 7.21875"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <!-- Dropdown -->
+          <div
+            x-show="openDate"
+            class="absolute right-0 z-50 mt-1.5 w-38 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg rtl:right-auto rtl:left-0 dark:border-gray-700 dark:bg-gray-900"
+          >
+            <template x-for="period in periods" :key="period">
+              <button
+                @click="selectedDate = period; openDate = false"
+                class="w-full rounded-lg px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+                :class="selectedDate === period ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+                x-text="period"
+              ></button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="flex items-end border-b border-dashed border-gray-200 pb-7 dark:border-gray-800"
+    >
+      <div>
+        <h3 class="mb-2 text-3xl font-medium text-gray-800 dark:text-white/90">
+          19,857.00
+        </h3>
+        <p
+          class="flex items-center gap-1.5 text-sm font-normal text-gray-500 dark:text-gray-400"
+        >
+          <span class="text-success-600 flex items-center gap-1 font-medium">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M7.9974 2.66602L7.9974 13.3336M4 6.66334L7.99987 2.66602L12 6.66334"
+                stroke="#039855"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            3.2%</span
+          >
+          <span x-text="$t('finance.totalBalanceOverview.thanLastMonth')"
+            >than last month</span
+          >
+        </p>
+      </div>
+      <!-- Chart -->
+      <div class="ml-auto w-25 sm:w-[150px] rtl:mr-auto rtl:ml-0">
+        <div id="chartThirtyThree"></div>
+      </div>
+    </div>
+    <div class="pt-7.5">
+      <!-- Content -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <!-- Label -->
+        <p
+          class="shrink-0 text-sm text-gray-700 dark:text-gray-400"
+          x-text="$t('finance.totalBalanceOverview.primaryAccount')"
+        >
+          Primary Account:
+        </p>
+        <div class="flex items-center gap-2">
+          <!-- Account Number -->
+          <p
+            class="shrink-0 text-lg font-medium text-gray-700 dark:text-gray-400"
+          >
+            •••• •••• •••• 5332
+          </p>
+
+          <!-- Copy Button -->
+          <div x-data="{ copied: false }" class="shrink-0">
+            <button
+              @click="
+          navigator.clipboard.writeText('•••• •••• •••• 5332');
+          copied = true;
+          setTimeout(() => copied = false, 2000);
+        "
+              class="relative flex h-8 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-700 shadow-xs hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+            >
+              <!-- Copy Icon -->
+              <svg
+                x-show="!copied"
+                class="absolute"
+                width="20"
+                height="20"
+                fill="none"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  d="M14.1559 14.1628H7.08724C6.39688 14.1628 5.83724 13.6032 5.83724 12.9128V5.84416M14.1559 14.1628V15.4161C14.1559 16.1065 13.5963 16.6661 12.9059 16.6661H4.58398C3.89363 16.6661 3.33398 16.1065 3.33398 15.4161V7.09416C3.33398 6.4038 3.89363 5.84416 4.58398 5.84416H5.83724M14.1559 14.1628H15.4144C16.1048 14.1628 16.6644 13.6032 16.6644 12.9128V4.58398C16.6644 3.89363 16.1048 3.33398 15.4144 3.33398H7.08724C6.39688 3.33398 5.83724 3.89363 5.83724 4.58398V5.84416"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              <!-- Check Icon -->
+              <svg
+                x-show="copied"
+                class="text-success-500 absolute"
+                width="20"
+                height="20"
+                fill="none"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  d="M16.6668 5L7.50016 14.1667L3.3335 10"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Details Button -->
+          <button
+            class="flex h-8 shrink-0 items-center justify-center rounded-lg border border-gray-300 px-3 text-sm text-gray-700 shadow-xs hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+            x-text="$t('finance.totalBalanceOverview.seeDetails')"
+          >
+            See Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex gap-3 px-3.5 pt-5 pb-4">
+    <button
+      class="bg-brand-500 hover:bg-brand-600 flex h-11 flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white"
+    >
+      <svg
+        class="rtl:-scale-x-100"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M14.9968 5.00356L5 15.0003M14.9977 12.4949L14.9953 5.00214L7.49917 4.99951"
+          stroke="white"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span x-text="$t('finance.totalBalanceOverview.transfer')">Transfer</span>
+    </button>
+    <button
+      class="flex h-11 flex-1 shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+    >
+      <svg
+        class="rtl:-scale-x-100"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5.00095 14.9963L14.9977 4.99954M5 7.50539L5.00238 14.9981L12.4985 15.0007"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span x-text="$t('finance.totalBalanceOverview.received')">Received</span>
+    </button>
+    <button
+      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 transition dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5 10.0002H15.0006M10.0002 5V15.0006"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+</div>
+                <div class="xl:col-span-6 2xl:col-span-7">
+                  <div
+  class="rounded-[18px] border border-gray-200 bg-gray-100 p-1.5 dark:border-gray-800 dark:bg-white/3"
+>
+  <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+    <div
+      class="flex flex-col justify-between rounded-xl bg-white p-6 dark:bg-gray-900"
+    >
+      <div>
+        <div class="mb-1.5 flex items-center justify-between">
+          <p
+            class="text-base text-gray-500 dark:text-gray-400"
+            x-text="$t('finance.stats.totalBalance')"
+          >
+            Total Balance
+          </p>
+          <span
+            class="bg-brand-500/10 inline-flex size-9 items-center justify-center rounded-lg"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 8H18.5C19.3284 8 20 8.67157 20 9.5V18.5C20 19.3284 19.3284 20 18.5 20H5.5C4.67157 20 4 19.3284 4 18.5V8ZM4 8V5.5C4 4.67157 4.67157 4 5.5 4H16C16.8284 4 17.5 4.67157 17.5 5.5V8M20 12H16.75C15.9216 12 15.25 12.6716 15.25 13.5V14.5C15.25 15.3284 15.9216 16 16.75 16H20"
+                stroke="#465FFF"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-3xl font-medium text-gray-700 dark:text-white/90">
+          $24,830
+        </h2>
+      </div>
+      <p
+        class="flex items-center gap-1.5 text-sm font-normal text-gray-500 dark:text-gray-400"
+      >
+        <span class="text-success-600 flex items-center gap-1 font-medium">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M7.9974 2.66602L7.9974 13.3336M4 6.66334L7.99987 2.66602L12 6.66334"
+              stroke="#039855"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          3.2%</span
+        >
+        <span x-text="$t('finance.stats.thanLastMonth')">than last month</span>
+      </p>
+    </div>
+    <div class="rounded-xl bg-white p-6 dark:bg-gray-900">
+      <div class="mb-9.5">
+        <div class="mb-1.5 flex items-center justify-between">
+          <p
+            class="text-base text-gray-500 dark:text-gray-400"
+            x-text="$t('finance.stats.monthlyIncome')"
+          >
+            Monthly Income
+          </p>
+          <span
+            class="bg-success-500/10 inline-flex size-9 items-center justify-center rounded-lg"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20.0005 20H5.5C4.67157 20 4 19.3284 4 18.5V4M4 15.4191L9.19963 10.2195L13.1523 14.1722L18.7431 8.58135M18.7431 8.58135L18.7471 12.1162M18.7431 8.58135L15.2115 8.58067"
+                stroke="#12B76A"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-3xl font-medium text-gray-700 dark:text-white/90">
+          $5,200
+        </h2>
+      </div>
+      <p
+        class="flex items-center gap-1.5 text-sm font-normal text-gray-500 dark:text-gray-400"
+      >
+        <span class="flex items-center gap-1 font-medium text-red-600">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M7.9974 13.3338L7.9974 2.66626M4 9.33644L7.99987 13.3338L12 9.33644"
+              stroke="#D92D20"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          3.2%</span
+        >
+        <span x-text="$t('finance.stats.thanLastMonth')">than last month</span>
+      </p>
+    </div>
+    <div class="rounded-xl bg-white p-6 dark:bg-gray-900">
+      <div class="mb-9.5">
+        <div class="mb-1.5 flex items-center justify-between">
+          <p
+            class="text-base text-gray-500 dark:text-gray-400"
+            x-text="$t('finance.stats.totalSpent')"
+          >
+            Total Spent
+          </p>
+          <span
+            class="inline-flex size-9 items-center justify-center rounded-lg bg-orange-500/10"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M2.75 10.5V17.25C2.75 18.0784 3.42157 18.75 4.25 18.75H9.30078M2.75 10.5V9M2.75 10.5H12.082C12.082 10.5 13.7908 9.00694 16.6263 9M2.75 9V6.75C2.75 5.92157 3.42157 5.25 4.25 5.25H19.75C20.5784 5.25 21.25 5.92157 21.25 6.75V9M2.75 9H16.6263M21.25 9V10.5625C21.25 10.5625 19.532 9.00701 16.666 9M21.25 9H16.666M16.6263 9C16.6395 8.99997 16.6528 8.99997 16.666 9M16.6263 9H16.666M18.375 14.4768C18.375 13.7519 17.7873 13.1642 17.0624 13.1642H16.375C15.5466 13.1642 14.875 13.8358 14.875 14.6642V14.9293C14.875 15.5546 15.2628 16.1142 15.8483 16.3338L17.4017 16.9164C17.9872 17.1359 18.375 17.6956 18.375 18.3209V18.5859C18.375 19.4144 17.7034 20.0859 16.875 20.0859H16.1876C15.4627 20.0859 14.875 19.4983 14.875 18.7733M16.625 20.0859V21.25M16.625 12V13.1642"
+                stroke="#FB6514"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-3xl font-medium text-gray-700 dark:text-white/90">
+          $3,831
+        </h2>
+      </div>
+      <p
+        class="flex items-center gap-1.5 text-sm font-normal text-gray-500 dark:text-gray-400"
+      >
+        <span class="text-success-600 flex items-center gap-1 font-medium">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M7.9974 2.66602L7.9974 13.3336M4 6.66334L7.99987 2.66602L12 6.66334"
+              stroke="#039855"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          295</span
+        >
+        <span x-text="$t('finance.stats.thanLastMonth')">than last month</span>
+      </p>
+    </div>
+    <div class="rounded-xl bg-white p-6 dark:bg-gray-900">
+      <div class="mb-9.5">
+        <div class="mb-1.5 flex items-center justify-between">
+          <p
+            class="text-base text-gray-500 dark:text-gray-400"
+            x-text="$t('finance.stats.savingRate')"
+          >
+            Saving Rate
+          </p>
+          <span
+            class="inline-flex size-9 items-center justify-center rounded-lg bg-pink-500/10"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.999 15.4605H11.5616C10.8367 15.4605 10.249 14.8728 10.249 14.1479M11.999 15.4605H12.249C13.0775 15.4605 13.749 14.7889 13.749 13.9605V13.6954C13.749 13.0701 13.3612 12.5105 12.7757 12.2909L11.2223 11.7083C10.6369 11.4888 10.249 10.9291 10.249 10.3038V10.0388C10.249 9.21034 10.9206 8.53876 11.749 8.53876H11.999M11.999 15.4605V16.6245M11.999 8.53876H12.4364C13.1614 8.53876 13.749 9.12643 13.749 9.85136M11.999 8.53876V7.37452M19.9994 7.76672V12.7605C19.9994 14.782 18.9814 16.6676 17.2914 17.7767L12.8227 20.7094C12.323 21.0373 11.6763 21.0373 11.1767 20.7094L6.70797 17.7767C5.01792 16.6676 4 14.782 4 12.7605V7.76672C4 7.035 4.52576 6.40446 5.23056 6.20778C6.65684 5.80977 9.09916 4.94592 11.3415 3.27064C11.7304 2.9801 12.269 2.9801 12.6578 3.27064C14.9002 4.94592 17.3425 5.80977 18.7688 6.20778C19.4736 6.40446 19.9994 7.035 19.9994 7.76672Z"
+                stroke="#EE46BC"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-3xl font-medium text-gray-700 dark:text-white/90">
+          26.1%
+        </h2>
+      </div>
+      <p
+        class="flex items-center gap-2.5 text-sm font-normal text-gray-500 dark:text-gray-400"
+      >
+        <span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              class="stroke-gray-300 dark:stroke-gray-700"
+              cx="12"
+              cy="12"
+              r="10.75"
+              stroke="currentColor"
+              stroke-width="2.5"
+            />
+            <mask id="path-2-inside-1_6585_25873" fill="white">
+              <path
+                d="M12 0C14.3225 2.76958e-08 16.5951 0.673978 18.5422 1.94017C20.4892 3.20636 22.0269 5.01036 22.9688 7.13331C23.9108 9.25625 24.2164 11.6069 23.8486 13.9001C23.4808 16.1934 22.4555 18.3306 20.897 20.0525L19.0444 18.3758C20.2784 17.0124 21.0902 15.3202 21.3814 13.5045C21.6725 11.6888 21.4306 9.82759 20.6848 8.1467C19.939 6.46581 18.7215 5.03747 17.1799 4.03493C15.6383 3.0324 13.8389 2.49876 12 2.49876V0Z"
+              />
+            </mask>
+            <path
+              d="M12 0C14.3225 2.76958e-08 16.5951 0.673978 18.5422 1.94017C20.4892 3.20636 22.0269 5.01036 22.9688 7.13331C23.9108 9.25625 24.2164 11.6069 23.8486 13.9001C23.4808 16.1934 22.4555 18.3306 20.897 20.0525L19.0444 18.3758C20.2784 17.0124 21.0902 15.3202 21.3814 13.5045C21.6725 11.6888 21.4306 9.82759 20.6848 8.1467C19.939 6.46581 18.7215 5.03747 17.1799 4.03493C15.6383 3.0324 13.8389 2.49876 12 2.49876V0Z"
+              stroke="#465FFF"
+              stroke-width="4"
+              mask="url(#path-2-inside-1_6585_25873)"
+            />
+          </svg>
+        </span>
+        <span x-text="$t('finance.stats.goalProgress')"
+          >Goal: 30% - 3.9% to go</span
+        >
+      </p>
+    </div>
+  </div>
+</div>
+</div>
+              </div>
+              <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+                <div class="col-span-12 space-y-5 xl:col-span-8">
+                  <div
+  class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3"
+  x-data="{ incomeHidden: false, expenseHidden: false, hoverSeries: null }"
+>
+  <div class="mb-6 flex flex-col justify-between gap-5 sm:flex-row">
+    <div>
+      <h3
+        class="text-base font-medium text-gray-800 dark:text-white/90"
+        x-text="$t('finance.cashflow.title')"
+      >
+        Cashflow Overview
+      </h3>
+    </div>
+    <div class="flex gap-2">
+      <!-- Year Dropdown -->
+      <div
+        class="relative"
+        x-data="{
+            openDate: false,
+            selectedDate: '2026',
+            periods: ['2026', '2025', '2024', '2023', '2022', '2021', '2020']
+          }"
+        @click.outside="openDate = false"
+      >
+        <button
+          @click="openDate = !openDate"
+          class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 shadow-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+        >
+          <span x-text="selectedDate"></span>
+          <svg
+            :class="openDate ? 'rotate-180' : ''"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.3125 7.21875L9 11.9063L13.6875 7.21875"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <!-- Dropdown -->
+        <div
+          x-show="openDate"
+          class="absolute right-0 z-50 mt-1.5 w-38 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg rtl:right-auto rtl:left-0 dark:border-gray-700 dark:bg-gray-900"
+        >
+          <template x-for="period in periods" :key="period">
+            <button
+              @click="selectedDate = period; openDate = false"
+              class="w-full rounded-lg px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedDate === period ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+              x-text="period"
+            ></button>
+          </template>
+        </div>
+      </div>
+      <!-- Date Dropdown -->
+      <div
+        class="relative"
+        x-data="{
+            openDate: false,
+            selectedDate: '3 Month',
+            periods: ['3 Month', '6 Month', '1 Year']
+          }"
+        @click.outside="openDate = false"
+      >
+        <button
+          @click="openDate = !openDate"
+          class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 shadow-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+        >
+          <span x-text="selectedDate"></span>
+          <svg
+            :class="openDate ? 'rotate-180' : ''"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.3125 7.21875L9 11.9063L13.6875 7.21875"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <!-- Dropdown -->
+        <div
+          x-show="openDate"
+          class="absolute right-0 z-50 mt-1.5 w-38 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg rtl:right-auto rtl:left-0 dark:border-gray-700 dark:bg-gray-900"
+        >
+          <template x-for="period in periods" :key="period">
+            <button
+              @click="selectedDate = period; openDate = false"
+              class="w-full rounded-lg px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+              :class="selectedDate === period ? 'bg-gray-100 dark:bg-white/5 font-medium' : 'font-normal'"
+              x-text="period"
+            ></button>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <p
+        class="mb-1.5 text-sm text-gray-500 dark:text-gray-400"
+        x-text="$t('finance.cashflow.totalRevenue')"
+      >
+        Total Revenue
+      </p>
+      <div class="flex items-center gap-3">
+        <h4 id="cashflowTotalRevenue" class="text-2xl font-medium text-gray-800 dark:text-white/90">₦0</h4>
+        <span
+          class="bg-success-50 text-success-600 dark:bg-success-500/10 dark:text-success-500 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+        >
+          +7.96%
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-5">
+      <div
+        class="flex cursor-pointer items-center gap-2 transition-opacity duration-200 select-none hover:opacity-80"
+        :class="incomeHidden ? 'opacity-40' : ''"
+        @mouseenter="if(!incomeHidden && !expenseHidden) hoverSeries = 0"
+        @mouseleave="hoverSeries = null"
+        @click="incomeHidden = !incomeHidden; window.chart31.toggleSeries('Income')"
+      >
+        <span class="bg-brand-500 block size-2.5 rounded-full"></span>
+        <span
+          class="text-sm font-normal text-gray-800 dark:text-white/90"
+          x-text="$t('finance.cashflow.income')"
+          >Income</span
+        >
+      </div>
+      <div
+        class="flex cursor-pointer items-center gap-2 transition-opacity duration-200 select-none hover:opacity-80"
+        :class="expenseHidden ? 'opacity-40' : ''"
+        @mouseenter="if(!incomeHidden && !expenseHidden) hoverSeries = 1"
+        @mouseleave="hoverSeries = null"
+        @click="expenseHidden = !expenseHidden; window.chart31.toggleSeries('Expense')"
+      >
+        <span class="bg-brand-300 block size-2.5 rounded-full"></span>
+        <span
+          class="text-sm font-normal text-gray-800 dark:text-white/90"
+          x-text="$t('finance.cashflow.expense')"
+          >Expense</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="-ml-4 h-[250px] rtl:-me-4 rtl:ml-0">
+    <div
+      id="chartThirtyOne"
+      :class="hoverSeries !== null ? `highlight-series-${hoverSeries}` : ''"
+    ></div>
+  </div>
+</div>
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div
+  class="rounded-2xl border border-gray-200 bg-white p-6 md:col-span-1 dark:border-gray-800 dark:bg-white/3"
+>
+  <div class="mb-8 flex items-center justify-between">
+    <h3
+      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+      x-text="$t('finance.spending.title')"
+    >
+      Spending
+    </h3>
+
+    <!-- Dropdown -->
+    <div class="relative" x-data="{ open: false, selected: 'Yearly' }">
+      <button
+        type="button"
+        @click="open = !open"
+        class="flex h-9 items-center justify-center gap-1 rounded-lg border border-gray-200 pr-2 pl-3 text-sm font-medium text-gray-700 shadow-xs hover:bg-gray-50 rtl:pr-3 rtl:pl-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+      >
+        <span
+          x-text="selected === 'Yearly' ? $t('finance.spending.yearly') : $t('finance.spending.monthly')"
+        ></span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          :class="open ? 'rotate-180' : ''"
+          class="transition-transform"
+        >
+          <path
+            d="M4 6L8 10L12 6"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <div
+        x-show="open"
+        @click.outside="open = false"
+        class="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-200 bg-white p-1.5 shadow-lg rtl:right-auto rtl:left-0 dark:border-gray-700 dark:bg-gray-900"
+      >
+        <button
+          type="button"
+          @click="selected = 'Yearly'; open = false"
+          class="w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+          x-text="$t('finance.spending.yearly')"
+        >
+          Yearly
+        </button>
+        <button
+          type="button"
+          @click="selected = 'Monthly'; open = false"
+          class="w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+          x-text="$t('finance.spending.monthly')"
+        >
+          Monthly
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p
+      class="mb-1 text-xs text-gray-500 dark:text-gray-400"
+      x-text="$t('finance.spending.total')"
+    >
+      Total
+    </p>
+    <h4 class="mb-4 text-3xl font-medium text-gray-800 dark:text-white/90">
+      $10,758
+    </h4>
+  </div>
+
+  <div class="-ml-1 rtl:-mr-1 rtl:ml-0">
+    <div id="chartThirtyTwo"></div>
+  </div>
+
+  <div class="mt-3 grid grid-cols-2 gap-3">
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#7592FF]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.activity')"
+        >Activity</span
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#7CD4FD]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.onlinePurchases')"
+        >Online Purchases</span
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#BDB4FE]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.groceries')"
+        >Groceries</span
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#FE9EFE]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.digitalGoods')"
+        >Digital Goods</span
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#6FEAA6]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.stationery')"
+        >Stationery</span
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="size-2 rounded-full bg-[#D0D5DD]"></span>
+      <span
+        class="text-sm font-normal text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.spending.categories.others')"
+        >Others</span
+      >
+    </div>
+  </div>
+</div>
+<div
+  class="rounded-2xl border border-gray-200 bg-white p-6 md:col-span-1 dark:border-gray-800 dark:bg-white/3"
+>
+  <h3
+    class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90"
+    x-text="$t('finance.quickSend.title')"
+  >
+    Quick send
+  </h3>
+
+  <!-- User Avatars -->
+  <div
+    x-data="{ 
+      selectedUser: 17,
+      atStart: true,
+      atEnd: false,
+      checkScroll() {
+        const el = this.$refs.avatarList;
+        this.atStart = el.scrollLeft <= 5;
+        this.atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 5;
+      },
+      scrollNext() { this.$refs.avatarList.scrollBy({ left: 120, behavior: 'smooth' }) },
+      scrollPrev() { this.$refs.avatarList.scrollBy({ left: -120, behavior: 'smooth' }) }
+    }"
+    x-init="checkScroll()"
+    class="relative mb-4"
+  >
+    <!-- Previous Arrow -->
+    <button
+      x-show="!atStart"
+      x-transition
+      @click="scrollPrev()"
+      class="absolute top-1/2 left-0 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition-all rtl:right-0 rtl:left-auto dark:text-gray-400"
+    >
+      <svg
+        class="rtl:rotate-180"
+        width="18"
+        height="18"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M12.5 15L7.5 10L12.5 5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+
+    <!-- Left Mask -->
+    <div
+      x-show="!atStart"
+      x-transition
+      class="pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-16 bg-gradient-to-r from-white via-white/80 to-transparent rtl:right-0 rtl:left-auto rtl:bg-gradient-to-l dark:from-[#1C2434] dark:via-[#1C2434]/80"
+    ></div>
+
+    <div
+      x-ref="avatarList"
+      @scroll.debounce.10ms="checkScroll()"
+      class="no-scrollbar flex items-center gap-3 overflow-x-hidden scroll-smooth px-0.5 py-1"
+    >
+      <!-- User 17 -->
+      <button
+        @click="selectedUser = 17"
+        :class="selectedUser === 17 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image27.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 18 -->
+      <button
+        @click="selectedUser = 18"
+        :class="selectedUser === 18 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image28.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 19 -->
+      <button
+        @click="selectedUser = 19"
+        :class="selectedUser === 19 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image29.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 20 -->
+      <button
+        @click="selectedUser = 20"
+        :class="selectedUser === 20 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image30.jpg"
+          alt="User Avatar"
+        />
+      </button>
+
+      <!-- User 21 -->
+      <button
+        @click="selectedUser = 21"
+        :class="selectedUser === 21 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image31.jpg"
+          alt="User Avatar"
+        />
+      </button>
+
+      <!-- User 22 -->
+      <button
+        @click="selectedUser = 22"
+        :class="selectedUser === 22 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image32.jpg"
+          alt="User Avatar"
+        />
+      </button>
+
+      <!-- User 23 -->
+      <button
+        @click="selectedUser = 23"
+        :class="selectedUser === 23 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image33.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 24 -->
+      <button
+        @click="selectedUser = 24"
+        :class="selectedUser === 24 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image34.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 25 -->
+      <button
+        @click="selectedUser = 25"
+        :class="selectedUser === 25 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image35.jpg"
+          alt="User"
+        />
+      </button>
+
+      <!-- User 26 -->
+      <button
+        @click="selectedUser = 26"
+        :class="selectedUser === 26 ? 'ring-brand-500 ring-1' : 'hover:ring-brand-500 hover:ring-1 bg-gray-100 dark:bg-gray-800'"
+        class="relative flex size-10 shrink-0 items-center justify-center rounded-full p-0.5 transition-all"
+      >
+        <img
+          class="size-full rounded-full object-cover"
+          src="assets/image36.jpg"
+          alt="User"
+        />
+      </button>
+    </div>
+
+    <!-- Right Mask -->
+    <div
+      x-show="!atEnd"
+      x-transition
+      class="pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-16 bg-gradient-to-l from-white via-white/80 to-transparent rtl:right-auto rtl:left-0 rtl:bg-gradient-to-r dark:from-[#1C2434] dark:via-[#1C2434]/80"
+    ></div>
+
+    <!-- Next Arrow -->
+    <button
+      x-show="!atEnd"
+      x-transition
+      @click="scrollNext()"
+      class="absolute top-1/2 right-0 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition-all rtl:right-auto rtl:left-0 dark:text-gray-400"
+    >
+      <svg
+        class="rtl:rotate-180"
+        width="18"
+        height="18"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M7.5 15L12.5 10L7.5 5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <form class="space-y-3">
+    <!-- Send From -->
+    <div>
+      <label
+        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+        x-text="$t('finance.quickSend.sendFrom')"
+      >
+        Send From
+      </label>
+      <div
+        class="relative"
+        x-data="{ open: false, selected: 'Visa •••• •••• 3657' }"
+      >
+        <button
+          type="button"
+          @click="open = !open"
+          class="flex h-10 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-normal text-gray-700 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+        >
+          <span x-text="selected"></span>
+          <svg
+            :class="open ? 'rotate-180' : ''"
+            class="text-gray-700 transition-transform dark:text-gray-400"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.79102 8.021L9.99935 13.2293L15.2077 8.021"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <div
+          x-show="open"
+          @click.outside="open = false"
+          class="absolute left-0 z-10 mt-2 w-full rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+        >
+          <button
+            type="button"
+            @click="selected = 'Visa •••• •••• 3657'; open = false"
+            class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+          >
+            Visa •••• •••• 3657
+          </button>
+          <button
+            type="button"
+            @click="selected = 'Master •••• •••• 4912'; open = false"
+            class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+          >
+            Master •••• •••• 4912
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <!-- Currency -->
+      <div>
+        <label
+          class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+          x-text="$t('finance.quickSend.currency')"
+        >
+          Currency
+        </label>
+        <div class="relative" x-data="{ open: false, selected: '$ USD' }">
+          <button
+            type="button"
+            @click="open = !open"
+            class="flex h-10 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-normal text-gray-700 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+          >
+            <span x-text="selected"></span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              :class="open ? 'rotate-180' : ''"
+              class="transition-transform"
+            >
+              <path
+                d="M5 7.5L10 12.5L15 7.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <div
+            x-show="open"
+            @click.outside="open = false"
+            class="absolute left-0 z-10 mt-2 w-full rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+          >
+            <button
+              type="button"
+              @click="selected = '$ USD'; open = false"
+              class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+            >
+              $ USD
+            </button>
+            <button
+              type="button"
+              @click="selected = '€ EUR'; open = false"
+              class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 rtl:text-right dark:text-gray-300 dark:hover:bg-white/5"
+            >
+              € EUR
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Amount -->
+      <div>
+        <label
+          class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+          x-text="$t('finance.quickSend.amount')"
+        >
+          Amount
+        </label>
+        <input
+          type="text"
+          placeholder="0.00"
+          class="focus:border-brand-500 focus:ring-brand-500 h-10 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+        />
+      </div>
+    </div>
+
+    <button
+      type="submit"
+      class="bg-brand-500 hover:bg-brand-600 flex h-10 w-full items-center justify-center rounded-lg px-4 py-3.5 text-sm font-normal text-white shadow-sm transition-colors"
+      x-text="$t('finance.quickSend.sendMoney')"
+    >
+      Send Money
+    </button>
+  </form>
+</div>
+</div>
+                </div>
+                <div class="col-span-12 xl:col-span-4">
+                  <div
+  class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3"
+>
+  <div class="mb-6 flex items-center justify-between">
+    <h3
+      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+      x-text="$t('finance.myCards.title')"
+    >
+      My Cards
+    </h3>
+    <button
+      class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 shadow-xs hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5 10.0002H15.0006M10.0002 5V15.0006"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span x-text="$t('finance.myCards.addCard')">Add Card</span>
+    </button>
+  </div>
+  <!-- Card Slider -->
+  <div class="swiper my-cards-slider">
+    <div class="swiper-wrapper">
+      <!-- Card 1 -->
+      <div class="swiper-slide">
+        <div
+          class="relative flex flex-col gap-7 overflow-hidden rounded-[14px] border border-gray-800 bg-gray-900 p-6 dark:bg-gray-950"
+        >
+          
+          <div class="flex justify-between">
+            <div class="flex items-center gap-4">
+              <svg
+                width="12"
+                height="18"
+                viewBox="0 0 12 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.27887 16.1701C10.2976 12.1513 10.2976 5.63571 6.27887 1.61701L7.89586 0C12.8075 4.91175 12.8075 12.8753 7.89586 17.7871L6.27887 16.1701ZM3.04479 12.9359C5.27749 10.7033 5.27749 7.08352 3.04479 4.85088L4.66177 3.23388C7.78747 6.35954 7.78747 11.4273 4.66177 14.5528L3.04479 12.9359Z"
+                  fill="white"
+                />
+                <path
+                  d="M0 7.49219C0.681044 8.04224 0.788117 9.70961 0 10.3699L1.57669 11.5741C3.05722 10.0936 3.05722 7.69324 1.57669 6.21274L0 7.49219Z"
+                  fill="white"
+                />
+              </svg>
+              <span
+                class="bg-success-500/10 text-success-500 flex h-6 shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                >Active</span
+              >
+            </div>
+            <div>
+              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="14" r="11" fill="#EB001B"/><circle cx="29" cy="14" r="11" fill="#F79E1B" fill-opacity="0.95"/></svg>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-base font-normal text-white">Israel Steven</h3>
+          </div>
+          <div class="flex justify-between gap-10">
+            <div class="flex-1">
+              <p class="text-sm text-white/80">Card Number</p>
+              <p class="text-base font-normal text-white">
+                •••• •••• •••• 4983
+              </p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">EXP</p>
+              <p class="text-base font-normal text-white">09/29</p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">CVC</p>
+              <p class="text-base font-normal text-white">659</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="swiper-slide">
+        <div
+          class="relative flex flex-col gap-7 overflow-hidden rounded-[14px] bg-gray-900 p-6 dark:bg-gray-950"
+        >
+          
+          <div class="flex justify-between">
+            <div class="flex items-center gap-4">
+              <svg
+                width="12"
+                height="18"
+                viewBox="0 0 12 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.27887 16.1701C10.2976 12.1513 10.2976 5.63571 6.27887 1.61701L7.89586 0C12.8075 4.91175 12.8075 12.8753 7.89586 17.7871L6.27887 16.1701ZM3.04479 12.9359C5.27749 10.7033 5.27749 7.08352 3.04479 4.85088L4.66177 3.23388C7.78747 6.35954 7.78747 11.4273 4.66177 14.5528L3.04479 12.9359Z"
+                  fill="white"
+                />
+                <path
+                  d="M0 7.49219C0.681044 8.04224 0.788117 9.70961 0 10.3699L1.57669 11.5741C3.05722 10.0936 3.05722 7.69324 1.57669 6.21274L0 7.49219Z"
+                  fill="white"
+                />
+              </svg>
+              <span
+                class="bg-success-500/10 text-success-500 flex h-6 shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                >Active</span
+              >
+            </div>
+            <div>
+              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="14" r="11" fill="#EB001B"/><circle cx="29" cy="14" r="11" fill="#F79E1B" fill-opacity="0.95"/></svg>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-base font-normal text-white">Israel Steven (Business)</h3>
+          </div>
+          <div class="flex justify-between gap-10">
+            <div class="flex-1">
+              <p class="text-sm text-white/80">Card Number</p>
+              <p class="text-base font-normal text-white">
+                •••• •••• •••• 1234
+              </p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">EXP</p>
+              <p class="text-base font-normal text-white">12/28</p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">CVC</p>
+              <p class="text-base font-normal text-white">123</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="swiper-slide">
+        <div
+          class="relative flex flex-col gap-7 overflow-hidden rounded-[14px] bg-gray-900 p-6 dark:bg-gray-950"
+        >
+          
+          <div class="flex justify-between">
+            <div class="flex items-center gap-4">
+              <svg
+                width="12"
+                height="18"
+                viewBox="0 0 12 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.27887 16.1701C10.2976 12.1513 10.2976 5.63571 6.27887 1.61701L7.89586 0C12.8075 4.91175 12.8075 12.8753 7.89586 17.7871L6.27887 16.1701ZM3.04479 12.9359C5.27749 10.7033 5.27749 7.08352 3.04479 4.85088L4.66177 3.23388C7.78747 6.35954 7.78747 11.4273 4.66177 14.5528L3.04479 12.9359Z"
+                  fill="white"
+                />
+                <path
+                  d="M0 7.49219C0.681044 8.04224 0.788117 9.70961 0 10.3699L1.57669 11.5741C3.05722 10.0936 3.05722 7.69324 1.57669 6.21274L0 7.49219Z"
+                  fill="white"
+                />
+              </svg>
+              <span
+                class="flex h-6 shrink-0 items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-gray-500 dark:text-white/90"
+                >Inactive</span
+              >
+            </div>
+            <div>
+              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="14" r="11" fill="#EB001B"/><circle cx="29" cy="14" r="11" fill="#F79E1B" fill-opacity="0.95"/></svg>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-base font-normal text-white">Adward John</h3>
+          </div>
+          <div class="flex justify-between gap-10">
+            <div class="flex-1">
+              <p class="text-sm text-white/80">Card Number</p>
+              <p class="text-base font-normal text-white">
+                •••• •••• •••• 5678
+              </p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">EXP</p>
+              <p class="text-base font-normal text-white">10/27</p>
+            </div>
+            <div>
+              <p class="text-sm text-white/80">CVC</p>
+              <p class="text-base font-normal text-white">987</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="flex items-center justify-between border-b border-dashed border-gray-200 pt-4 pb-6 dark:border-gray-800"
+  >
+    <h3
+      class="text-lg font-medium text-gray-800 dark:text-white/90"
+      x-text="$t('finance.myCards.virtualCard')"
+    >
+      Virtual Card
+    </h3>
+    <div class="flex gap-1.5">
+      <button
+        id="card-slider-prev"
+        class="flex h-8 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+      >
+        <svg
+          class="rtl:rotate-180"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M9.58464 3.83325L5.41797 7.99992L9.58464 12.1666"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button
+        id="card-slider-next"
+        class="flex h-8 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+      >
+        <svg
+          class="rtl:rotate-180"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="pt-6">
+    <p
+      class="mb-2 text-xs text-gray-500 dark:text-gray-400"
+      x-text="$t('finance.myCards.recentTransactions')"
+    >
+      Recent Transactions
+    </p>
+    <ul class="space-y-1">
+      <li class="flex justify-between gap-3 py-2">
+        <div class="flex items-center gap-3">
+          <div
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gray-200 shadow-xs dark:border-gray-800"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="#039855" stroke="#039855" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <img
+              src="src/images/payment-gateway/payment-1-dark.svg"
+              class="hidden size-5 dark:block"
+              alt="Payment Icon Dark"
+            />
+          </div>
+          <div>
+            <h4
+              class="mb-0.5 text-sm font-medium text-gray-800 dark:text-white/90"
+              x-text="$t('finance.myCards.transactions.paymentReceived')"
+            >
+              Payment Received
+            </h4>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.myCards.transactions.cashbackDesc')"
+            >
+              Cashback from Stellar Rewards
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-3 text-right rtl:text-left"
+        >
+          <div>
+            <p class="text-success-600 mb-0.5 text-sm font-medium">+$120.00</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Mar 20</p>
+          </div>
+          <div>
+            <a href="#">
+              <svg
+                class="rtl:rotate-180"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+                  stroke="#667085"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+      <li class="flex justify-between gap-3 py-2">
+        <div class="flex items-center gap-3">
+          <div
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gray-200 shadow-xs dark:border-gray-800"
+          >
+            <img
+              src="src/images/payment-gateway/payment-2.svg"
+              class="size-5"
+              alt="Netflix Icon"
+            />
+          </div>
+          <div>
+            <h4
+              class="mb-0.5 text-sm font-medium text-gray-800 dark:text-white/90"
+              x-text="$t('finance.myCards.transactions.netflixSubscription')"
+            >
+              Netflix Subscription
+            </h4>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.myCards.transactions.netflixDesc')"
+            >
+              September subscription charge
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-3 text-right rtl:text-left"
+        >
+          <div>
+            <p class="text-error-600 mb-0.5 text-sm font-medium">-$36.24</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Sep 18</p>
+          </div>
+          <div>
+            <a href="#">
+              <svg
+                class="rtl:rotate-180"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+                  stroke="#667085"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+      <li class="flex justify-between gap-3 py-2">
+        <div class="flex items-center gap-3">
+          <div
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gray-200 shadow-xs dark:border-gray-800"
+          >
+            <img
+              src="src/images/payment-gateway/payment-3.svg"
+              class="size-5"
+              alt="Payment Icon"
+            />
+          </div>
+          <div>
+            <h4
+              class="mb-0.5 text-sm font-medium text-gray-800 dark:text-white/90"
+              x-text="$t('finance.myCards.transactions.moneyReceived')"
+            >
+              Money received
+            </h4>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.myCards.transactions.paypalDesc')"
+            >
+              Payment received via PayPal
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-3 text-right rtl:text-left"
+        >
+          <div>
+            <p class="text-success-600 mb-0.5 text-sm font-medium">+$590</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Feb 12</p>
+          </div>
+          <div>
+            <a href="#">
+              <svg
+                class="rtl:rotate-180"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+                  stroke="#667085"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+      <li class="flex justify-between gap-3 py-2">
+        <div class="flex items-center gap-3">
+          <div
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gray-200 shadow-xs dark:border-gray-800"
+          >
+            <img
+              src="src/images/payment-gateway/payment-4.svg"
+              class="size-5"
+              alt="Google Ads Icon"
+            />
+          </div>
+          <div>
+            <h4
+              class="mb-0.5 text-sm font-medium text-gray-800 dark:text-white/90"
+              x-text="$t('finance.myCards.transactions.googleAds')"
+            >
+              Google Ads
+            </h4>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.myCards.transactions.googleAdsDesc')"
+            >
+              Payment received form google ads
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-3 text-right rtl:text-left"
+        >
+          <div>
+            <p class="text-success-600 mb-0.5 text-sm font-medium">+$236.24</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Jan 28</p>
+          </div>
+          <div>
+            <a href="#">
+              <svg
+                class="rtl:rotate-180"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+                  stroke="#667085"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+      <li class="flex justify-between gap-3 py-2">
+        <div class="flex items-center gap-3">
+          <div
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gray-200 shadow-xs dark:border-gray-800"
+          >
+            <img
+              src="src/images/payment-gateway/payment-3.svg"
+              class="size-5"
+              alt="Payment Icon"
+            />
+          </div>
+          <div>
+            <h4
+              class="mb-0.5 text-sm font-medium text-gray-800 dark:text-white/90"
+              x-text="$t('finance.myCards.transactions.moneyReceived')"
+            >
+              Money received
+            </h4>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.myCards.transactions.paypalDesc')"
+            >
+              Payment received via PayPal
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-3 text-right rtl:text-left"
+        >
+          <div>
+            <p class="text-success-600 mb-0.5 text-sm font-medium">+$1,093</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Jan 10</p>
+          </div>
+          <div>
+            <a href="#">
+              <svg
+                class="rtl:rotate-180"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5.91797 12.1666L10.0846 7.99992L5.91797 3.83325"
+                  stroke="#667085"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <a
+      href="#"
+      class="mt-3 flex h-11 w-full items-center justify-center rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 shadow-xs hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900"
+      x-text="$t('finance.myCards.seeAllTransactions')"
+    >
+      See All Transactions
+    </a>
+  </div>
+</div>
+</div>
+              </div>
+              <div
+  x-data="{ 
+    selectedItems: [],
+    rows: ['NIV_034834', 'NIV_034345', 'NIV_093854', 'NIV_005378', 'NIV_823930'],
+    toggleAll() {
+      if (this.selectedItems.length === this.rows.length) {
+        this.selectedItems = [];
+      } else {
+        this.selectedItems = [...this.rows];
+      }
+    },
+    toggleItem(id) {
+      if (this.selectedItems.includes(id)) {
+        this.selectedItems = this.selectedItems.filter(item => item !== id);
+      } else {
+        this.selectedItems.push(id);
+      }
+    }
+  }"
+  class="overflow-hidden rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/3"
+>
+  <div
+    class="mb-4 flex flex-col gap-5 px-6 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h3
+        class="text-lg font-semibold text-gray-800 dark:text-white/90"
+        x-text="$t('finance.transactionsTable.title')"
+      >
+        Recent Transactions
+      </h3>
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="relative">
+        <span
+          class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 rtl:right-4 rtl:left-auto"
+        >
+          <svg
+            class="fill-gray-500 dark:fill-gray-400"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M3.04199 9.37381C3.04199 5.87712 5.87735 3.04218 9.37533 3.04218C12.8733 3.04218 15.7087 5.87712 15.7087 9.37381C15.7087 12.8705 12.8733 15.7055 9.37533 15.7055C5.87735 15.7055 3.04199 12.8705 3.04199 9.37381ZM9.37533 1.54218C5.04926 1.54218 1.54199 5.04835 1.54199 9.37381C1.54199 13.6993 5.04926 17.2055 9.37533 17.2055C11.2676 17.2055 13.0032 16.5346 14.3572 15.4178L17.1773 18.2381C17.4702 18.531 17.945 18.5311 18.2379 18.2382C18.5308 17.9453 18.5309 17.4704 18.238 17.1775L15.4182 14.3575C16.5367 13.0035 17.2087 11.2671 17.2087 9.37381C17.2087 5.04835 13.7014 1.54218 9.37533 1.54218Z"
+              fill=""
+            />
+          </svg>
+        </span>
+        <input
+          type="text"
+          :placeholder="$t('finance.transactionsTable.searchPlaceholder')"
+          placeholder="Search..."
+          class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-10 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-4 pl-[42px] text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[300px] rtl:pr-[42px] rtl:pl-4 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+        />
+      </div>
+      <button
+        class="text-theme-sm shadow-theme-xs inline-flex h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
+      >
+        <svg
+          class="fill-white stroke-current dark:fill-gray-800"
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M2.29004 5.90393H17.7067"
+            stroke=""
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M17.7075 14.0961H2.29085"
+            stroke=""
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12.0826 3.33331C13.5024 3.33331 14.6534 4.48431 14.6534 5.90414C14.6534 7.32398 13.5024 8.47498 12.0826 8.47498C10.6627 8.47498 9.51172 7.32398 9.51172 5.90415C9.51172 4.48432 10.6627 3.33331 12.0826 3.33331Z"
+            fill=""
+            stroke=""
+            stroke-width="1.5"
+          />
+          <path
+            d="M7.91745 11.525C6.49762 11.525 5.34662 12.676 5.34662 14.0959C5.34661 15.5157 6.49762 16.6667 7.91745 16.6667C9.33728 16.6667 10.4883 15.5157 10.4883 14.0959C10.4883 12.676 9.33728 11.525 7.91745 11.525Z"
+            fill=""
+            stroke=""
+            stroke-width="1.5"
+          />
+        </svg>
+
+        <span x-text="$t('finance.transactionsTable.filter')">Filter</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="custom-scrollbar max-w-full overflow-x-auto">
+    <table class="min-w-full">
+      <thead
+        class="border-y border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-900"
+      >
+        <tr>
+          <th class="px-6 py-3 text-left whitespace-nowrap rtl:text-right">
+            <div class="flex items-center">
+              <div class="flex items-center gap-3">
+                <div
+                  @click="toggleAll()"
+                  class="flex h-5 w-5 cursor-pointer items-center justify-center rounded-md border-[1.25px]"
+                  :class="selectedItems.length === rows.length ? 'border-brand-500 dark:border-brand-500 bg-brand-500' : 'bg-white dark:bg-white/0 border-gray-300 dark:border-gray-700' "
+                >
+                  <svg
+                    :class="selectedItems.length === rows.length ? 'block' : 'hidden'"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M11.6668 3.5L5.25016 9.91667L2.3335 7"
+                      stroke="white"
+                      stroke-width="1.94437"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <span
+                    class="text-theme-xs block font-medium text-gray-500 dark:text-gray-400"
+                    x-text="$t('finance.transactionsTable.table.orderId')"
+                  >
+                    Order ID
+                  </span>
+                </div>
+              </div>
+            </div>
+          </th>
+          <th class="px-6 py-3 text-left whitespace-nowrap rtl:text-right">
+            <p
+              class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.transactionsTable.table.activity')"
+            >
+              Activity
+            </p>
+          </th>
+          <th class="px-6 py-3 text-left whitespace-nowrap rtl:text-right">
+            <p
+              class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.transactionsTable.table.price')"
+            >
+              Price
+            </p>
+          </th>
+          <th class="px-6 py-3 text-left whitespace-nowrap rtl:text-right">
+            <p
+              class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.transactionsTable.table.date')"
+            >
+              Date
+            </p>
+          </th>
+          <th class="px-6 py-3 text-left whitespace-nowrap rtl:text-right">
+            <p
+              class="text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+              x-text="$t('finance.transactionsTable.table.status')"
+            >
+              Status
+            </p>
+          </th>
+          <th class="px-6 py-3 text-right whitespace-nowrap rtl:text-left"></th>
+        </tr>
+      </thead>
+      <tbody id="dashboardRecentTransactionsBody" class="divide-y divide-gray-100 dark:divide-gray-800">
+        <tr>
+          <td colspan="6" class="px-6 py-20 text-center" style="padding-top: 5rem; padding-bottom: 5rem;">
+            <div class="flex flex-col items-center justify-center max-w-sm mx-auto text-center py-2">
+              <div class="flex size-14 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-950/40 text-brand-500 dark:text-brand-400 mb-3.5 shadow-2xs">
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <h4 class="text-base font-semibold text-gray-800 dark:text-white">No transactions recorded yet</h4>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Upload your bank statement or link your bank account to stream real transactions into your ledger.</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+          </div>
+        </main>
+        <!-- ===== Main Content End ===== -->
+      </div>
+      <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+  
+    <script src="assets/pwa.js"></script>
+  
+<script>
+  // Immediate Inline Hydration for Dashboard Cashflow, Chart & Recent Transactions
+  (function() {
+    function hydrateInstant() {
+      // 1. Retrieve all transactions
+      let txs = [];
+      try {
+        if (window.NtaxDB && typeof window.NtaxDB.getTransactions === 'function') {
+          txs = window.NtaxDB.getTransactions();
+        }
+      } catch (_) {}
+      if (!txs || txs.length === 0) {
+        try {
+          const raw = localStorage.getItem('ntax_imported_transactions');
+          if (raw) txs = JSON.parse(raw);
+        } catch (_) {}
+      }
+      if (!txs || txs.length === 0) {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('ntax_db_store_')) {
+              const s = JSON.parse(localStorage.getItem(k) || '{}');
+              if (s.transactions && s.transactions.length > 0) {
+                txs = s.transactions;
+                break;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      if (!Array.isArray(txs)) txs = [];
+
+      // 2. Hydrate Total Revenue
+      const revH4 = document.getElementById('cashflowTotalRevenue');
+      if (revH4) {
+        const credits = txs.filter(t => (t.type || '').toLowerCase() === 'credit');
+        const creditSum = credits.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+        let profileTurnover = 0;
+        try {
+          const prof = JSON.parse(localStorage.getItem('ntax_user_tax_profile') || '{}');
+          profileTurnover = Number(prof.turnover || 0);
+        } catch (_) {}
+        const totalRev = Math.max(creditSum, profileTurnover);
+        revH4.textContent = '₦' + Math.round(totalRev).toLocaleString('en-NG');
+      }
+
+      // 3. Hydrate Recent Transactions Table
+      const tbody = document.getElementById('dashboardRecentTransactionsBody');
+      if (tbody) {
+        if (txs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-6 py-20 text-center" style="padding-top: 5rem; padding-bottom: 5rem;">
+                <div class="flex flex-col items-center justify-center max-w-sm mx-auto text-center py-2">
+                  <div class="flex size-14 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-950/40 text-brand-500 dark:text-brand-400 mb-3.5 shadow-2xs">
+                    <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <line x1="16" y1="13" x2="8" y2="13"/>
+                      <line x1="16" y1="17" x2="8" y2="17"/>
+                      <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                  </div>
+                  <h4 class="text-base font-semibold text-gray-800 dark:text-white">No transactions recorded yet</h4>
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Upload your bank statement or link your bank account to stream real transactions into your ledger.</p>
+                </div>
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = txs.slice(0, 10).map(t => {
+            const isCredit = (t.type || '').toLowerCase() === 'credit';
+            const amtFormatted = (isCredit ? '+₦' : '-₦') + Math.round(Number(t.amount || 0)).toLocaleString('en-NG');
+            const amtColor = isCredit ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-gray-900 dark:text-gray-100 font-medium';
+            const treatment = t.taxTreatment || (isCredit ? 'Taxable Revenue' : 'Allowable Deduction');
+            const badgeClass = treatment.includes('Taxable')
+              ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border border-blue-200 dark:border-blue-800/40'
+              : (treatment.includes('Exempt') || treatment.includes('Non-taxable') || treatment.includes('Relief') || treatment.includes('Deduction'))
+              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
+              : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40';
+            const sourceBadge = t.source ? `<span class="inline-block text-[10px] text-gray-400 dark:text-gray-500 font-normal">Source: ${t.source}</span>` : '';
+
+            return `
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-white/2 cursor-pointer transition-colors" onclick="window.location.href='transactions.html'">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-xs font-mono font-medium text-gray-700 dark:text-gray-300">${t.reference || (t.id ? t.id.slice(0, 11) : 'REF-TX')}</span>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="max-w-[240px]">
+                    <p class="text-xs font-medium text-gray-800 dark:text-white/90 truncate" title="${t.narration || ''}">${t.narration || t.counterparty || 'Transaction'}</p>
+                    ${sourceBadge}
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-xs ${amtColor}">${amtFormatted}</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">
+                  ${t.date || 'Today'}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeClass}">
+                    ${treatment}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right whitespace-nowrap text-xs">
+                  <a href="transactions.html" class="text-brand-600 hover:text-brand-700 font-medium">View</a>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4. Update Chart 31 if active
+      if (window.chart31 && typeof window.chart31.updateSeries === 'function' && txs.length > 0) {
+        const inc = new Array(12).fill(0);
+        const exp = new Array(12).fill(0);
+        const mn = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        txs.forEach(t => {
+          let m = -1;
+          if (t.date) {
+            const d = new Date(t.date);
+            if (!isNaN(d.getTime())) m = d.getMonth();
+            else {
+              const s = String(t.date).toLowerCase();
+              for (let i = 0; i < 12; i++) { if (s.includes(mn[i])) { m = i; break; } }
+            }
+          }
+          if (m < 0 || m > 11) m = new Date().getMonth();
+          const val = Math.abs(Number(t.amount || 0));
+          if ((t.type || '').toLowerCase() === 'credit') inc[m] += val;
+          else exp[m] += val;
+        });
+        window.chart31.updateSeries([
+          { name: 'Income', data: inc },
+          { name: 'Expense', data: exp }
+        ]);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', hydrateInstant);
+    window.addEventListener('load', hydrateInstant);
+    window.addEventListener('ntax-data-changed', hydrateInstant);
+    setTimeout(hydrateInstant, 300);
+    setTimeout(hydrateInstant, 900);
+  })();
+</script>
+
+</body>
+</html>

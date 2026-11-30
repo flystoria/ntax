@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="refresh" content="0; url=documents.html" />
+    <script>window.location.replace("documents.html");</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Tax Documents | NTAX</title>
+    <link rel="icon" href="favicon.ico">
+    <link href="assets/style0.css" rel="stylesheet">
+    <style>
+      html, body { font-family: 'Outfit', sans-serif !important; }
+      .sidebar-header .logo { display: block; width: 154px; height: 44px; overflow: hidden; }
+      .sidebar-header .logo img { width: 154px; height: 44px; object-fit: contain; object-position: left center; }
+      .sidebar-header .logo-icon { width: 40px; height: 40px; object-fit: cover; object-position: left center; }
+      header { font-family: 'Outfit', sans-serif; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Outfit', 'Inter', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                200: '#c7d2fe',
+                300: '#a5b4fc',
+                400: '#818cf8',
+                500: '#465fff',
+                600: '#3641f5',
+                700: '#252cd9',
+                800: '#1d21b3',
+                900: '#17198f',
+              }
+            }
+          }
+        }
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="assets/statement-import.js?v=20261013T"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="assets/ntax-db.js?v=20261013T"></script>
+    <script src="assets/ntax-notification-engine.js?v=20261013T"></script>
+    <script defer src="assets/ntax-pages-controller.js?v=20261012T"></script>
+    <script defer src="assets/sync-tailadmin-header.js?v=20261012T"></script>
+    <script>
+      document.addEventListener('alpine:init', () => {
+        Alpine.magic('t', () => (key) => key);
+
+        Alpine.data('fileManagerApp', () => ({
+          page: 'fileManager',
+          loaded: true,
+          darkMode: JSON.parse(localStorage.getItem('darkMode')) ?? false,
+          stickyMenu: false,
+          sidebarToggle: false,
+          
+          // Filters & Selection
+          activeTab: 'all', // all, statements, invoices, tax_returns, certificates, other
+          searchQuery: '',
+          typeFilter: 'all',
+          periodFilter: 'all',
+          statusFilter: 'all',
+          viewMode: 'list', // list or grid
+          selectedDocIds: [],
+          selectedDoc: null,
+          currentPage: 1,
+          itemsPerPage: 8,
+          fullPreviewModalOpen: false,
+          uploadConfirmOpen: false,
+          pendingUploadFiles: [],
+          pendingUploadInput: null,
+
+          // Empty state for new account - stored in localStorage with zero hardcoded mock files
+          files: [],
+
+          init() {
+            try {
+              const saved = localStorage.getItem('ntax_files');
+              if (saved) {
+                this.files = JSON.parse(saved);
+              } else {
+                this.files = [];
+              }
+
+              // Fallback: check ntax_uploaded_docs if ntax_files is empty
+              if ((!this.files || this.files.length === 0)) {
+                const storedDocs = JSON.parse(localStorage.getItem('ntax_uploaded_docs') || '[]');
+                if (Array.isArray(storedDocs) && storedDocs.length > 0) {
+                  this.files = storedDocs.map((doc, idx) => {
+                    const ext = (doc.name || '').split('.').pop().toLowerCase();
+                    const isXls = ext === 'xlsx' || ext === 'xls' || ext === 'csv';
+                    const isPdf = ext === 'pdf';
+                    return {
+                      id: doc.id || ('doc-' + Date.now() + '-' + idx),
+                      name: doc.name || 'Bank Statement.pdf',
+                      subtitle: (doc.name || 'Bank Statement').replace(/\.[^/.]+$/, ''),
+                      format: isXls ? 'xlsx' : 'pdf',
+                      type: (isXls || isPdf) ? 'Bank statement' : 'Invoice',
+                      category: (isXls || isPdf) ? 'statements' : 'invoices',
+                      period: 'FY ' + new Date().getFullYear(),
+                      uploadedTime: 'Recently',
+                      uploadedDate: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      status: 'Reviewed',
+                      size: doc.size ? (doc.size > 1024 * 1024 ? (doc.size / (1024 * 1024)).toFixed(1) + ' MB' : Math.round(doc.size / 1024) + ' KB') : '320 KB',
+                      source: 'Onboarding upload',
+                      uploadedFull: new Date().toISOString(),
+                      extractedTransactions: doc.parsedSummary?.count || 0,
+                      linkedAccount: 'Verified Account'
+                    };
+                  });
+                  this.saveFiles();
+                }
+              }
+            } catch (e) {
+              console.warn('Could not parse ntax_files from localStorage', e);
+              this.files = [];
+            }
+
+            if (this.files.length > 0) {
+              this.selectedDoc = this.files[0];
+            } else {
+              this.selectedDoc = null;
+            }
+          },
+
+          saveFiles() {
+            try {
+              localStorage.setItem('ntax_files', JSON.stringify(this.files));
+            } catch (e) {
+              console.error('Failed to save ntax_files', e);
+            }
+          },
+
+          get filesThisMonthCount() {
+            const currentYear = new Date().getFullYear().toString();
+            return this.files.filter(f => f.uploadedDate && f.uploadedDate.includes(currentYear)).length;
+          },
+
+          // Computed KPI counts
+          get totalFilesCount() { return this.files.length; },
+          get processingCount() { return this.files.filter(f => f.status === 'Processing').length; },
+          get needsReviewCount() { return this.files.filter(f => f.status === 'Needs review').length; },
+          get readyCount() { return this.files.filter(f => f.status === 'Processed').length; },
+
+          // Tab counts
+          get countStatements() { return this.files.filter(f => f.category === 'statements').length; },
+          get countInvoices() { return this.files.filter(f => f.category === 'invoices').length; },
+          get countTaxReturns() { return this.files.filter(f => f.category === 'tax_returns').length; },
+          get countCertificates() { return this.files.filter(f => f.category === 'certificates').length; },
+          get countOther() { return this.files.filter(f => f.category === 'other').length; },
+
+          // Filtered files pipeline
+          get filteredFiles() {
+            let res = this.files;
+
+            // Category Tab
+            if (this.activeTab !== 'all') {
+              res = res.filter(f => f.category === this.activeTab);
+            }
+
+            // Search Query
+            if (this.searchQuery.trim()) {
+              const q = this.searchQuery.toLowerCase().trim();
+              res = res.filter(f => 
+                f.name.toLowerCase().includes(q) || 
+                f.subtitle.toLowerCase().includes(q) || 
+                f.type.toLowerCase().includes(q) || 
+                f.period.toLowerCase().includes(q)
+              );
+            }
+
+            // Dropdown filters
+            if (this.typeFilter !== 'all') {
+              res = res.filter(f => f.type.toLowerCase() === this.typeFilter.toLowerCase());
+            }
+            if (this.periodFilter !== 'all') {
+              res = res.filter(f => f.period.toLowerCase() === this.periodFilter.toLowerCase());
+            }
+            if (this.statusFilter !== 'all') {
+              res = res.filter(f => f.status.toLowerCase() === this.statusFilter.toLowerCase());
+            }
+
+            return res;
+          },
+
+          // Paginated files
+          get paginatedFiles() {
+            const start = (this.currentPage - 1) * this.itemsPerPage;
+            return this.filteredFiles.slice(start, start + this.itemsPerPage);
+          },
+
+          get totalPages() {
+            return Math.ceil(this.filteredFiles.length / this.itemsPerPage) || 1;
+          },
+
+          get visiblePages() {
+            const total = this.totalPages;
+            if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+            const pages = [1];
+            const start = Math.max(2, this.currentPage - 1);
+            const end = Math.min(total - 1, this.currentPage + 1);
+            if (start > 2) pages.push('…');
+            for (let p = start; p <= end; p++) pages.push(p);
+            if (end < total - 1) pages.push('…');
+            pages.push(total);
+            return pages;
+          },
+
+          jumpToEnd() { this.currentPage = this.totalPages; },
+
+          get startIndex() {
+            if (this.filteredFiles.length === 0) return 0;
+            return (this.currentPage - 1) * this.itemsPerPage + 1;
+          },
+
+          get endIndex() {
+            return Math.min(this.currentPage * this.itemsPerPage, this.filteredFiles.length);
+          },
+
+          selectDoc(doc) {
+            this.selectedDoc = doc;
+          },
+
+          toggleSelectAll(checked) {
+            if (checked) {
+              this.selectedDocIds = this.paginatedFiles.map(f => f.id);
+            } else {
+              this.selectedDocIds = [];
+            }
+          },
+
+          toggleDocSelection(id) {
+            if (this.selectedDocIds.includes(id)) {
+              this.selectedDocIds = this.selectedDocIds.filter(item => item !== id);
+            } else {
+              this.selectedDocIds.push(id);
+            }
+          },
+
+          requestUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            this.pendingUploadFiles = files;
+            this.pendingUploadInput = event.target;
+            this.uploadConfirmOpen = true;
+          },
+
+          cancelUpload() {
+            if (this.pendingUploadInput) this.pendingUploadInput.value = '';
+            this.pendingUploadFiles = [];
+            this.pendingUploadInput = null;
+            this.uploadConfirmOpen = false;
+          },
+
+          confirmUpload() {
+            const input = this.pendingUploadInput;
+            this.uploadConfirmOpen = false;
+            this.pendingUploadFiles = [];
+            this.pendingUploadInput = null;
+            if (input) this.handleFileUpload({ target: input });
+          },
+
+          async handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files || !files.length) return;
+            const now = new Date();
+            const currentPeriod = now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            const currentDate = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const currentTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            for (let i = 0; i < files.length; i++) {
+              const f = files[i];
+              const ext = f.name.split('.').pop().toLowerCase();
+              let fmt = 'pdf';
+              let cat = 'statements';
+              let type = 'Bank statement';
+
+              if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+                fmt = 'xlsx';
+                cat = 'statements';
+                type = 'PAYE record';
+              } else if (ext === 'jpg' || ext === 'png' || ext === 'jpeg') {
+                fmt = 'jpg';
+                cat = 'invoices';
+                type = 'Invoice';
+              }
+
+              let parsedImport = null;
+              let uploadError = '';
+              try {
+                if (window.NtaxStatementImporter && (ext === 'pdf' || ext === 'xlsx' || ext === 'xls' || ext === 'csv')) {
+                  parsedImport = await window.NtaxStatementImporter.ingest(f);
+                  if (parsedImport.warnings && parsedImport.warnings.length) console.warn(parsedImport.warnings.join(' '));
+                }
+              } catch (error) {
+                uploadError = error && error.message ? error.message : 'The document could not be processed.';
+                console.error('Document upload failed', error);
+              }
+
+              const newDoc = {
+                id: 'doc-' + Date.now() + '-' + i,
+                name: f.name,
+                subtitle: f.name.replace(/\.[^/.]+$/, ''),
+                format: fmt,
+                type: type,
+                category: cat,
+                period: currentPeriod,
+                uploadedTime: 'Just now',
+                uploadedDate: currentDate,
+                status: parsedImport && parsedImport.count ? 'Needs review' : 'Needs review',
+                size: (f.size / (1024 * 1024) > 0.1 ? (f.size / (1024 * 1024)).toFixed(1) + ' MB' : (f.size / 1024).toFixed(0) + ' KB'),
+                source: 'Manual upload',
+                uploadedFull: currentDate + ' at ' + currentTime,
+                extractedTransactions: parsedImport ? parsedImport.count : 0,
+                linkedAccount: 'Verified Account',
+                previewData: {
+                  institution: f.name.replace(/\.[^/.]+$/, ''),
+                  accountNumber: 'Verified',
+                  closingBalance: 'Verified',
+                  amount: 'Processed',
+                  rows: parsedImport ? (parsedImport.transactions || []).slice(0, 3).map(t => ({ desc: t.narration, credit: t.type === 'Credit' ? String(t.amount) : '', debit: t.type === 'Debit' ? String(t.amount) : '' })) : []
+                }
+              };
+              this.files.unshift(newDoc);
+              this.selectedDoc = newDoc;
+              if (parsedImport && parsedImport.count > 0) {
+                if (window.NtaxDB && typeof window.NtaxDB.showToast === 'function') window.NtaxDB.showToast('Statement Imported', 'Extracted ' + parsedImport.count + ' transactions from ' + f.name);
+              } else if (uploadError || (parsedImport && parsedImport.warnings && parsedImport.warnings.length)) {
+                const message = uploadError || parsedImport.warnings[0];
+                if (window.NtaxDB && typeof window.NtaxDB.showToast === 'function') window.NtaxDB.showToast('Document needs attention', message);
+              }
+            }
+            this.saveFiles();
+            this.currentPage = 1;
+            if (event.target) event.target.value = '';
+          },
+
+          deleteFile(id) {
+            if (!confirm('Are you sure you want to delete this document?')) return;
+            this.files = this.files.filter(f => f.id !== id);
+            this.selectedDocIds = this.selectedDocIds.filter(item => item !== id);
+            this.saveFiles();
+            if (this.selectedDoc && this.selectedDoc.id === id) {
+              this.selectedDoc = this.paginatedFiles[0] || null;
+            }
+          },
+
+          downloadFile(doc) {
+            // Generate a lightweight mock text/binary download
+            const blob = new Blob([
+              '=== NTAX STATUTORY DOCUMENT EXPORT ===\n',
+              'Document: ' + doc.name + '\n',
+              'Type: ' + doc.type + '\n',
+              'Period: ' + doc.period + '\n',
+              'Status: ' + doc.status + '\n',
+              'Source: ' + doc.source + '\n',
+              'Verified via Federal Inland Revenue Service (FIRS) / Open Banking Standard.'
+            ], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = doc.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }
+        }));
+      });
+    </script>
+    <style>
+      .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.2); border-radius: 9999px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#465fff">
+  </head>
+  <body
+    x-data="fileManagerApp"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50 dark:bg-black font-sans"
+  >
+    <div class="flex h-screen overflow-hidden">
+      <!-- Small Device Overlay / Backdrop Start -->
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        :class="sidebarToggle ? 'block xl:hidden' : 'hidden'"
+        class="fixed inset-0 z-999 h-screen w-screen bg-gray-900/50 backdrop-blur-xs transition-opacity cursor-pointer xl:hidden"
+        aria-hidden="true"
+      ></div>
+      <!-- Small Device Overlay / Backdrop End -->
+
+      <!-- ===== CANONICAL TAILADMIN SIDEBAR START ===== -->
+      <aside
+        :class="sidebarToggle ? 'translate-x-0 xl:w-22.5' : '-translate-x-full rtl:translate-x-full'"
+        class="sidebar fixed top-0 left-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-auto border-r border-gray-200 bg-white px-5 transition-all duration-300 xl:static xl:translate-x-0 rtl:right-0 rtl:left-auto rtl:border-r-0 rtl:border-l dark:border-gray-800 dark:bg-black"
+        @click.outside="if (window.innerWidth < 1280) sidebarToggle = false"
+      >
+        <!-- SIDEBAR HEADER -->
+        <div
+          :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+          class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+        >
+          <a href="index.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <img class="dark:hidden" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+              <img class="hidden dark:block" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+            </span>
+            <img class="logo-icon h-9 w-9 object-contain" :class="sidebarToggle ? 'xl:block' : 'hidden'" src="assets/ntax-logo.png" alt="NTAX logo mark" />
+          </a>
+        </div>
+
+        <!-- SIDEBAR NAV -->
+        <div class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
+          <nav class="px-0 py-4">
+            <div>
+              <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
+                <span class="menu-group-title" :class="sidebarToggle ? 'xl:hidden' : ''">MENU</span>
+              </h3>
+              <ul class="mb-6 flex flex-col gap-1">
+                <li><a href="dashboard.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Overview</span></a></li>
+                <li><a href="tax-clarity.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 13h4v8H3v-8zm7-5h4v13h-4V8zm7-5h4v18h-4V3z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Tax Clarity</span></a></li>
+                <li><a href="ntax-ai.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 0 1 10 10c0 5.5-4.5 10-10 10S2 17.5 2 12A10 10 0 0 1 12 2z" stroke="currentColor" stroke-width="2"/><path d="M8 13s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">ntax ai</span><span :class="sidebarToggle ? 'xl:hidden' : ''" class="absolute right-3 flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">NEW</span></a></li>
+                <li><a href="refunds.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Refunds</span></a></li>
+                <li><a href="transactions.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 3h2l2 12h11l2-8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.5" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="1.5" stroke="currentColor" stroke-width="2"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Transactions</span></a></li>
+                <!-- Active file manager -->
+                <li><a href="documents.html" class="menu-item group menu-item-active"><svg class="menu-item-icon-active text-brand-500" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Documents</span></a></li>
+                <li><a href="integrations.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Integrations</span></a></li>
+                <li><a href="calendar.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect width="18" height="18" x="3" y="4" rx="2" stroke="currentColor" stroke-width="2"/><line x1="16" x2="16" y1="2" y2="6" stroke="currentColor" stroke-width="2"/><line x1="8" x2="8" y1="2" y2="6" stroke="currentColor" stroke-width="2"/><line x1="3" x2="21" y1="10" y2="10" stroke="currentColor" stroke-width="2"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Calendar</span></a></li>
+                <li><a href="profile.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="2"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">User Profile</span></a></li>
+                <li><a href="task-list.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect width="8" height="8" x="3" y="3" rx="2" stroke="currentColor" stroke-width="2"/><rect width="8" height="8" x="13" y="3" rx="2" stroke="currentColor" stroke-width="2"/><rect width="8" height="8" x="3" y="13" rx="2" stroke="currentColor" stroke-width="2"/><rect width="8" height="8" x="13" y="13" rx="2" stroke="currentColor" stroke-width="2"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Task</span></a></li>
+                <li><a href="maps.html" class="menu-item group menu-item-inactive"><svg class="menu-item-icon-inactive" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/></svg><span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">Maps</span></a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </aside>
+      <!-- ===== CANONICAL TAILADMIN SIDEBAR END ===== -->
+
+      <div class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        
+        <!-- ===== HEADER START ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white xl:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
+            <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:py-4 xl:justify-normal xl:border-b-0 xl:px-0 dark:border-gray-800">
+              <button
+                :class="sidebarToggle ? 'xl:bg-transparent dark:xl:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 xl:h-11 xl:w-11 xl:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <svg class="hidden fill-current xl:block" width="16" height="12" viewBox="0 0 16 12" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.583252 1C0.583252 0.585788 0.919038 0.25 1.33325 0.25H14.6666C15.0808 0.25 15.4166 0.585786 15.4166 1C15.4166 1.41421 15.0808 1.75 14.6666 1.75L1.33325 1.75C0.919038 1.75 0.583252 1.41422 0.583252 1ZM0.583252 11C0.583252 10.5858 0.919038 10.25 1.33325 10.25L14.6666 10.25C15.0808 10.25 15.4166 10.5858 15.4166 11C15.4166 11.4142 15.0808 11.75 14.6666 11.75L1.33325 11.75C0.919038 11.75 0.583252 11.4142 0.583252 11ZM1.33325 5.25C0.919038 5.25 0.583252 5.58579 0.583252 6C0.583252 6.41421 0.919038 6.75 1.33325 6.75L7.99992 6.75C8.41413 6.75 8.74992 6.41421 8.74992 6C8.74992 5.58579 8.41413 5.25 7.99992 5.25L1.33325 5.25Z" fill=""/></svg>
+                <svg :class="sidebarToggle ? 'hidden' : 'block xl:hidden'" class="fill-current xl:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.25 6C3.25 5.58579 3.58579 5.25 4 5.25L20 5.25C20.4142 5.25 20.75 5.58579 20.75 6C20.75 6.41421 20.4142 6.75 20 6.75L4 6.75C3.58579 6.75 3.25 6.41422 3.25 6ZM3.25 18C3.25 17.5858 3.58579 17.25 4 17.25L20 17.25C20.4142 17.25 20.75 17.5858 20.75 18C20.75 18.4142 20.4142 18.75 20 18.75L4 18.75C3.58579 18.75 3.25 18.4142 3.25 18ZM4 11.25C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75L12 12.75C12.4142 12.75 12.75 12.4142 12.75 12C12.75 11.5858 12.4142 11.25 12 11.25L4 11.25Z" fill=""/></svg>
+              </button>
+              <a href="index.html" class="xl:hidden">
+                <img class="dark:hidden" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+                <img class="hidden dark:block" src="assets/ntax-logo-desktop.png" alt="NTAX" />
+              </a>
+              <div class="hidden xl:block">
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                    <svg class="fill-gray-500 dark:fill-gray-400" width="20" height="20" viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z" fill=""/></svg>
+                  </span>
+                  <input
+                    type="text"
+                    x-model="searchQuery"
+                    placeholder="Search files or type command..."
+                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-4 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-72 dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 px-3 py-2 sm:gap-4 xl:px-0">
+              <!-- Dark Mode Toggler -->
+              <button
+                class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                @click.prevent="darkMode = window.ntaxToggleTheme()"
+              >
+                <svg class="hidden dark:block" width="20" height="20" viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 2.5C10.4142 2.5 10.75 2.83579 10.75 3.25V4.75C10.75 5.16421 10.4142 5.5 10 5.5C9.58579 5.5 9.25 5.16421 9.25 4.75V3.25C9.25 2.83579 9.58579 2.5 10 2.5ZM10 14.5C10.4142 14.5 10.75 14.8358 10.75 15.25V16.75C10.75 17.1642 10.4142 17.5 10 17.5C9.58579 17.5 9.25 17.1642 9.25 16.75V15.25C9.25 14.8358 9.58579 14.5 10 14.5ZM4.75 10C4.75 9.58579 5.16421 9.25 5.57843 9.25H4.07843C3.66421 9.25 3.32843 9.58579 3.32843 10C3.32843 10.4142 3.66421 10.75 4.07843 10.75H5.57843C5.16421 10.75 4.75 10.4142 4.75 10ZM16.6716 10C16.6716 9.58579 17.0074 9.25 17.4216 9.25H15.9216C15.5074 9.25 15.1716 9.58579 15.1716 10C15.1716 10.4142 15.5074 10.75 15.9216 10.75H17.4216C17.0074 10.75 16.6716 10.4142 16.6716 10Z" fill="currentColor"/><path d="M10 6.5C8.067 6.5 6.5 8.067 6.5 10C6.5 11.933 8.067 13.5 10 13.5C11.933 13.5 13.5 11.933 13.5 10C13.5 8.067 11.933 6.5 10 6.5Z" fill="currentColor"/></svg>
+                <svg class="dark:hidden" width="20" height="20" viewBox="0 0 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" fill="currentColor"/></svg>
+              </button>
+
+              <!-- User Profile Header Section -->
+              <div class="relative" x-data="{ dropdownOpen: false }" @click.outside="dropdownOpen = false">
+                <button
+                  type="button"
+                  @click="dropdownOpen = !dropdownOpen"
+                  class="flex items-center gap-3 rounded-full py-1 pr-2 pl-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  <span class="h-9 w-9 overflow-hidden rounded-full border border-gray-200 dark:border-gray-700">
+                    <img id="dashboardProfileAvatar" src="assets/israel-profile.jpg" alt="Israel" class="h-full w-full object-cover" />
+                  </span>
+                  <span class="hidden text-left text-xs sm:block">
+                    <span id="dashboardProfileName" class="block font-semibold text-gray-800 dark:text-white">Israel</span>
+                    <span class="block text-gray-400">Owner</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- ===== HEADER END ===== -->
+
+        <!-- ===== MAIN CONTENT START ===== -->
+        <main class="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          
+          <!-- Hidden Native File Input -->
+          <input
+            type="file"
+            x-ref="fileInput"
+            @change="requestUpload($event)"
+            multiple
+            accept=".pdf,.xlsx,.xls,.csv,.jpg,.jpeg,.png"
+            class="hidden"
+          />
+
+          <!-- Breadcrumb & Top Bar -->
+          <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <nav class="mb-1.5">
+                <ol class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                  <li><a class="hover:text-gray-700 dark:hover:text-gray-200" href="index.html">Home</a></li>
+                  <li><span>/</span></li>
+                  <li class="font-medium text-gray-800 dark:text-white">File Manager</li>
+                </ol>
+              </nav>
+              <h1 class="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">Tax Documents & Files</h1>
+              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Audit-ready repository for bank statements, invoices, tax returns, and statutory certificates.</p>
+            </div>
+            
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                @click="$refs.fileInput.click()"
+                class="bg-brand-500 hover:bg-brand-600 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition"
+              >
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Upload document</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== 4 KPI METRIC SUMMARY CARDS ===== -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            
+            <!-- 1. Total files -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 flex items-start gap-4 shadow-2xs">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total files</span>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight" x-text="totalFilesCount">0</h3>
+                <template x-if="totalFilesCount > 0">
+                  <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-1 inline-flex items-center gap-1">
+                    <span>↑</span>
+                    <span x-text="filesThisMonthCount + ' this month'"></span>
+                  </span>
+                </template>
+                <template x-if="totalFilesCount === 0">
+                  <span class="text-xs text-gray-400 dark:text-gray-500 mt-1 block">No files stored</span>
+                </template>
+              </div>
+            </div>
+
+            <!-- 2. Processing -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 flex items-start gap-4 shadow-2xs">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Processing</span>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight" x-text="processingCount">0</h3>
+                <span class="text-xs text-gray-400 dark:text-gray-500 mt-1 block">Being reviewed</span>
+              </div>
+            </div>
+
+            <!-- 3. Needs review -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 flex items-start gap-4 shadow-2xs">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Needs review</span>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight" x-text="needsReviewCount">0</h3>
+                <span class="text-xs text-gray-400 dark:text-gray-500 mt-1 block">Requires your attention</span>
+              </div>
+            </div>
+
+            <!-- 4. Ready -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 flex items-start gap-4 shadow-2xs">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Ready</span>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mt-0.5 tracking-tight" x-text="readyCount">0</h3>
+                <span class="text-xs text-gray-400 dark:text-gray-500 mt-1 block">Successfully processed</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ===== MAIN WORKSPACE: TABLE VIEW + DETAIL PREVIEW DRAWER ===== -->
+          <div class="grid grid-cols-1 gap-6 items-start" :class="selectedDoc ? 'xl:grid-cols-12' : 'xl:grid-cols-1'">
+            
+            <!-- LEFT MAIN TABLE CARD -->
+            <div
+              :class="selectedDoc ? 'xl:col-span-8 2xl:col-span-8' : 'xl:col-span-12'"
+              class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-5 shadow-2xs transition-all duration-300"
+            >
+              
+              <!-- Category Tabs Header Row -->
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-gray-100 dark:border-gray-800/80">
+                <!-- Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                  <button
+                    type="button"
+                    @click="activeTab = 'all'; currentPage = 1"
+                    :class="activeTab === 'all' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>All files</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="totalFilesCount">0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'statements'; currentPage = 1"
+                    :class="activeTab === 'statements' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Statements</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="countStatements">0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'invoices'; currentPage = 1"
+                    :class="activeTab === 'invoices' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Invoices</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="countInvoices">0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'tax_returns'; currentPage = 1"
+                    :class="activeTab === 'tax_returns' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Tax returns</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="countTaxReturns">0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'certificates'; currentPage = 1"
+                    :class="activeTab === 'certificates' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Certificates</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="countCertificates">0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'other'; currentPage = 1"
+                    :class="activeTab === 'other' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5'"
+                    class="rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Other</span>
+                    <span class="text-[11px] opacity-75 font-mono" x-text="countOther">0</span>
+                  </button>
+                </div>
+
+                <!-- Right View Controls -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center rounded-xl border border-gray-200 dark:border-gray-800 p-0.5 bg-gray-50/60 dark:bg-zinc-900">
+                    <button
+                      type="button"
+                      @click="viewMode = 'list'"
+                      :class="viewMode === 'list' ? 'bg-white dark:bg-zinc-800 text-brand-500 shadow-2xs' : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+                      class="p-1.5 rounded-lg transition-colors"
+                      title="List View"
+                    >
+                      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6"/>
+                        <line x1="8" y1="12" x2="21" y2="12"/>
+                        <line x1="8" y1="18" x2="21" y2="18"/>
+                        <line x1="3" y1="6" x2="3.01" y2="6"/>
+                        <line x1="3" y1="12" x2="3.01" y2="12"/>
+                        <line x1="3" y1="18" x2="3.01" y2="18"/>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      @click="viewMode = 'grid'"
+                      :class="viewMode === 'grid' ? 'bg-white dark:bg-zinc-800 text-brand-500 shadow-2xs' : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+                      class="p-1.5 rounded-lg transition-colors"
+                      title="Grid View"
+                    >
+                      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    @click="searchQuery = ''; typeFilter = 'all'; periodFilter = 'all'; statusFilter = 'all'"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 dark:border-gray-800 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
+                  >
+                    <svg class="size-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                    </svg>
+                    <span>Filter</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search and Dropdowns Bar -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 py-4">
+                <!-- Search input -->
+                <div class="lg:col-span-6 relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"/>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                  </span>
+                  <input
+                    type="text"
+                    x-model="searchQuery"
+                    placeholder="Search files by name, type or period..."
+                    class="h-9 w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-9 pr-4 text-xs text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-zinc-900 dark:text-gray-100 dark:focus:bg-zinc-800 transition"
+                  />
+                </div>
+
+                <!-- Dropdown 1: All types -->
+                <div class="lg:col-span-2">
+                  <select
+                    x-model="typeFilter"
+                    class="h-9 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs text-gray-700 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-zinc-900 dark:text-gray-300 dark:focus:bg-zinc-800 transition"
+                  >
+                    <option value="all">All types</option>
+                    <option value="Bank statement">Bank statement</option>
+                    <option value="Invoice">Invoice</option>
+                    <option value="Tax return">Tax return</option>
+                    <option value="WHT certificate">WHT certificate</option>
+                    <option value="PAYE record">PAYE record</option>
+                    <option value="Assessment">Assessment</option>
+                    <option value="Receipt">Receipt</option>
+                    <option value="Business doc">Business doc</option>
+                  </select>
+                </div>
+
+                <!-- Dropdown 2: All periods -->
+                <div class="lg:col-span-2">
+                  <select
+                    x-model="periodFilter"
+                    class="h-9 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs text-gray-700 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-zinc-900 dark:text-gray-300 dark:focus:bg-zinc-800 transition"
+                  >
+                    <option value="all">All periods</option>
+                    <option value="Sep 2025">Sep 2025</option>
+                    <option value="Q3 2025">Q3 2025</option>
+                    <option value="Aug 2025">Aug 2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                  </select>
+                </div>
+
+                <!-- Dropdown 3: All statuses -->
+                <div class="lg:col-span-2">
+                  <select
+                    x-model="statusFilter"
+                    class="h-9 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs text-gray-700 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-gray-800 dark:bg-zinc-900 dark:text-gray-300 dark:focus:bg-zinc-800 transition"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="Processed">Processed</option>
+                    <option value="Needs review">Needs review</option>
+                    <option value="Processing">Processing</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- TABLE CONTAINER (List View) -->
+              <div x-show="viewMode === 'list'" class="overflow-x-auto no-scrollbar">
+                <table class="w-full text-left text-xs">
+                  <thead class="border-b border-gray-100 dark:border-gray-800/80 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                    <tr>
+                      <th class="py-3 px-3 w-8">
+                        <input
+                          type="checkbox"
+                          @change="toggleSelectAll($event.target.checked)"
+                          :checked="selectedDocIds.length > 0 && selectedDocIds.length === paginatedFiles.length"
+                          class="rounded border-gray-300 text-brand-500 focus:ring-brand-500/20"
+                        />
+                      </th>
+                      <th class="py-3 px-3">NAME</th>
+                      <th class="py-3 px-3">TYPE</th>
+                      <th class="py-3 px-3">PERIOD</th>
+                      <th class="py-3 px-3">UPLOADED</th>
+                      <th class="py-3 px-3">STATUS</th>
+                      <th class="py-3 px-3">SIZE</th>
+                      <th class="py-3 px-3 text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60">
+                    <template x-for="doc in paginatedFiles" :key="doc.id">
+                      <tr
+                        @click="selectDoc(doc)"
+                        :class="selectedDoc && selectedDoc.id === doc.id ? 'bg-brand-50/40 dark:bg-brand-950/20' : 'hover:bg-gray-50/60 dark:hover:bg-white/2'"
+                        class="cursor-pointer transition-colors group"
+                      >
+                        <!-- Checkbox -->
+                        <td class="py-3.5 px-3" @click.stop>
+                          <input
+                            type="checkbox"
+                            :checked="selectedDocIds.includes(doc.id)"
+                            @change="toggleDocSelection(doc.id)"
+                            class="rounded border-gray-300 text-brand-500 focus:ring-brand-500/20"
+                          />
+                        </td>
+
+                        <!-- Name + Badge -->
+                        <td class="py-3.5 px-3">
+                          <div class="flex items-center gap-3 min-w-[210px]">
+                            <!-- Format Icon Pill Badge -->
+                            <div class="shrink-0 size-8 rounded-lg flex items-center justify-center font-bold text-[9px] uppercase tracking-wider"
+                              :class="{
+                                'bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400': doc.format === 'pdf',
+                                'bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400': doc.format === 'jpg',
+                                'bg-purple-50 text-purple-600 border border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-400': doc.format === 'xlsx'
+                              }"
+                            >
+                              <span x-text="doc.format"></span>
+                            </div>
+
+                            <div class="min-w-0">
+                              <span class="block font-semibold text-gray-900 dark:text-white truncate" x-text="doc.name"></span>
+                              <span class="block text-[11px] text-gray-400 dark:text-gray-500 truncate" x-text="doc.subtitle"></span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <!-- Type -->
+                        <td class="py-3.5 px-3 text-gray-600 dark:text-gray-300 whitespace-nowrap" x-text="doc.type"></td>
+
+                        <!-- Period -->
+                        <td class="py-3.5 px-3 text-gray-600 dark:text-gray-300 whitespace-nowrap" x-text="doc.period"></td>
+
+                        <!-- Uploaded -->
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                          <span class="block text-gray-700 dark:text-gray-300 font-medium" x-text="doc.uploadedTime"></span>
+                          <span class="block text-[11px] text-gray-400 dark:text-gray-500" x-text="doc.uploadedDate"></span>
+                        </td>
+
+                        <!-- Status badge -->
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                          <span
+                            :class="{
+                              'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400': doc.status === 'Processed',
+                              'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400': doc.status === 'Needs review',
+                              'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400': doc.status === 'Processing'
+                            }"
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                            x-text="doc.status"
+                          ></span>
+                        </td>
+
+                        <!-- Size -->
+                        <td class="py-3.5 px-3 text-gray-500 dark:text-gray-400 font-mono text-[11px] whitespace-nowrap" x-text="doc.size"></td>
+
+                        <!-- 3 dots action menu -->
+                        <td class="py-3.5 px-3 text-right" @click.stop>
+                          <div class="relative" x-data="{ menuOpen: false }" @click.outside="menuOpen = false">
+                            <button
+                              type="button"
+                              @click="menuOpen = !menuOpen"
+                              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
+                            >
+                              <svg class="size-4" viewBox="0 0 20 20" fill="currentColor">
+                                <circle cx="10" cy="4" r="1.5"/>
+                                <circle cx="10" cy="10" r="1.5"/>
+                                <circle cx="10" cy="16" r="1.5"/>
+                              </svg>
+                            </button>
+                            <div
+                              x-show="menuOpen"
+                              x-cloak
+                              class="absolute right-0 top-full z-20 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-800 dark:bg-gray-900 text-left text-xs"
+                            >
+                              <button
+                                type="button"
+                                @click="selectDoc(doc); menuOpen = false"
+                                class="w-full rounded-lg px-2.5 py-1.5 text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5"
+                              >
+                                View details
+                              </button>
+                              <button
+                                type="button"
+                                @click="downloadFile(doc); menuOpen = false"
+                                class="w-full rounded-lg px-2.5 py-1.5 text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5"
+                              >
+                                Download
+                              </button>
+                              <button
+                                type="button"
+                                @click="deleteFile(doc.id); menuOpen = false"
+                                class="w-full rounded-lg px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+
+                    <!-- Empty State in Table -->
+                    <template x-if="filteredFiles.length === 0">
+                      <tr>
+                        <td colspan="8" class="py-16 text-center">
+                          <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-50/60 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400">
+                            <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                              <polyline points="14 2 14 8 20 8"/>
+                              <line x1="12" y1="18" x2="12" y2="12"/>
+                              <line x1="9" y1="15" x2="15" y2="15"/>
+                            </svg>
+                          </div>
+                          <h4 class="mt-4 text-sm font-semibold text-gray-900 dark:text-white" x-text="files.length === 0 ? 'No documents uploaded yet' : 'No documents match your filter'"></h4>
+                          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto" x-text="files.length === 0 ? 'Upload bank statements, FIRS returns, receipts, or invoices to start tracking tax compliance.' : 'Try adjusting your search terms or active tab.'"></p>
+                          <template x-if="files.length === 0">
+                            <div class="mt-5">
+                              <button
+                                type="button"
+                                @click="$refs.fileInput.click()"
+                                class="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition"
+                              >
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <line x1="12" y1="5" x2="12" y2="19"/>
+                                  <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                <span>Upload your first document</span>
+                              </button>
+                            </div>
+                          </template>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- GRID CONTAINER (Grid View) -->
+              <div x-show="viewMode === 'grid'" class="py-2">
+                <template x-if="filteredFiles.length > 0">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <template x-for="doc in paginatedFiles" :key="doc.id">
+                      <div
+                        @click="selectDoc(doc)"
+                        :class="selectedDoc && selectedDoc.id === doc.id ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-50/20 dark:bg-brand-950/10' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700'"
+                        class="rounded-2xl border bg-white dark:bg-white/2 p-4 cursor-pointer transition flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="size-9 rounded-xl flex items-center justify-center font-bold text-[10px] uppercase tracking-wider"
+                              :class="{
+                                'bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400': doc.format === 'pdf',
+                                'bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400': doc.format === 'jpg',
+                                'bg-purple-50 text-purple-600 border border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-400': doc.format === 'xlsx'
+                              }"
+                            >
+                              <span x-text="doc.format"></span>
+                            </div>
+                            <span
+                              :class="{
+                                'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400': doc.status === 'Processed',
+                                'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400': doc.status === 'Needs review',
+                                'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400': doc.status === 'Processing'
+                              }"
+                              class="px-2 py-0.5 rounded-full text-[10px] font-medium"
+                              x-text="doc.status"
+                            ></span>
+                          </div>
+                          <h4 class="font-semibold text-xs text-gray-900 dark:text-white truncate" x-text="doc.name"></h4>
+                          <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 truncate" x-text="doc.subtitle"></p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[11px] text-gray-500">
+                          <span x-text="doc.size"></span>
+                          <span x-text="doc.period"></span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="filteredFiles.length === 0">
+                  <div class="py-16 text-center">
+                    <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-50/60 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400">
+                      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <line x1="9" y1="15" x2="15" y2="15"/>
+                      </svg>
+                    </div>
+                    <h4 class="mt-4 text-sm font-semibold text-gray-900 dark:text-white" x-text="files.length === 0 ? 'No documents uploaded yet' : 'No documents match your filter'"></h4>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto" x-text="files.length === 0 ? 'Upload bank statements, FIRS returns, receipts, or invoices to start tracking tax compliance.' : 'Try adjusting your search terms or active tab.'"></p>
+                    <template x-if="files.length === 0">
+                      <div class="mt-5">
+                        <button
+                          type="button"
+                          @click="$refs.fileInput.click()"
+                          class="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-600 transition"
+                        >
+                          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                          </svg>
+                          <span>Upload your first document</span>
+                        </button>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+
+              <!-- Pagination Footer -->
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-100 dark:border-gray-800/80 text-xs text-gray-500 dark:text-gray-400">
+                <div>
+                  Showing <span class="font-medium text-gray-900 dark:text-white" x-text="startIndex"></span> to 
+                  <span class="font-medium text-gray-900 dark:text-white" x-text="endIndex"></span> of 
+                  <span class="font-medium text-gray-900 dark:text-white" x-text="filteredFiles.length"></span> files
+                </div>
+
+                <!-- Page navigation -->
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @click="currentPage = Math.max(1, currentPage - 1)"
+                    :disabled="currentPage === 1"
+                    class="size-8 rounded-lg border border-gray-200 dark:border-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-white/5"
+                  >
+                    ‹
+                  </button>
+
+                  <template x-for="p in visiblePages" :key="p">
+                    <button
+                      type="button"
+                      @click="p !== '…' && (currentPage = p)"
+                      :class="p === '…' ? 'cursor-default border-transparent text-gray-400' : (currentPage === p ? 'border-brand-500 bg-brand-50/50 text-brand-600 font-bold dark:border-brand-400 dark:bg-brand-500/10' : 'border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5')"
+                      class="size-8 rounded-lg border flex items-center justify-center text-xs transition"
+                      x-text="p"
+                    ></button>
+                  </template>
+
+                  <button type="button" @click="jumpToEnd()" :disabled="currentPage === totalPages" class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-800 dark:text-gray-300">End</button>
+
+                  <button
+                    type="button"
+                    @click="currentPage = Math.min(totalPages, currentPage + 1)"
+                    :disabled="currentPage === totalPages"
+                    class="size-8 rounded-lg border border-gray-200 dark:border-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-white/5"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT DETAIL & PREVIEW DRAWER (Matching Screenshot Exactly) -->
+            <template x-if="selectedDoc">
+              <div class="xl:col-span-4 2xl:col-span-4 rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-5 shadow-2xs">
+                
+                <!-- Drawer Header -->
+                <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-100 dark:border-gray-800/80">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div
+                      class="shrink-0 size-9 rounded-lg flex items-center justify-center font-bold text-[10px] uppercase tracking-wider"
+                      :class="{
+                        'bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400': selectedDoc.format === 'pdf',
+                        'bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400': selectedDoc.format === 'jpg',
+                        'bg-purple-50 text-purple-600 border border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-400': selectedDoc.format === 'xlsx'
+                      }"
+                    >
+                      <span x-text="selectedDoc.format"></span>
+                    </div>
+                    <div class="min-w-0">
+                      <h4 class="font-semibold text-sm text-gray-900 dark:text-white truncate" x-text="selectedDoc.name"></h4>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 truncate" x-text="selectedDoc.type + ' · ' + selectedDoc.size"></p>
+                    </div>
+                  </div>
+
+                  <!-- Close Drawer Button -->
+                  <button
+                    type="button"
+                    @click="selectedDoc = null"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
+                    title="Close preview"
+                  >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"/>
+                      <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Realistic Mock Document Preview Sheet (Matching Screenshot) -->
+                <div class="my-4 rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-zinc-950 p-4 shadow-xs overflow-hidden text-[10px]">
+                  <div class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
+                    <div class="flex items-center gap-1.5">
+                      <div class="size-4 rounded bg-[#e85e00] text-white flex items-center justify-center font-bold text-[8px]">GT</div>
+                      <span class="font-bold text-gray-800 dark:text-gray-200 text-[11px]" x-text="selectedDoc.subtitle">GTBank</span>
+                    </div>
+                    <span class="text-[9px] font-mono text-gray-400" x-text="selectedDoc.period">Sep 2025</span>
+                  </div>
+
+                  <div class="py-2.5 text-gray-500 dark:text-gray-400 space-y-1 font-mono text-[9px]">
+                    <div class="flex justify-between">
+                      <span>Statement Account:</span>
+                    <span class="font-semibold text-gray-800 dark:text-gray-200" x-text="selectedDoc.previewData.accountNumber || 'Not detected'">Not detected</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Closing Ledger:</span>
+                    <span class="font-semibold text-emerald-600 dark:text-emerald-400" x-text="selectedDoc.previewData.closingBalance || selectedDoc.previewData.amount || 'Not detected'">Not detected</span>
+                    </div>
+                  </div>
+
+                  <!-- Mini mock row strip -->
+                  <div class="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-1 font-mono text-[8.5px]">
+                    <div class="flex justify-between text-gray-400 font-semibold border-b border-gray-50 pb-0.5">
+                      <span>ENTRY / NARRATION</span>
+                      <span>AMOUNT</span>
+                    </div>
+                    <template x-for="(r, rIdx) in (selectedDoc.previewData.rows || []).slice(0, 3)" :key="rIdx">
+                      <div class="flex justify-between py-0.5 text-gray-600 dark:text-gray-400">
+                        <span class="truncate max-w-[130px]" x-text="r.desc"></span>
+                        <span class="font-semibold shrink-0" :class="r.credit ? 'text-emerald-600' : 'text-gray-800 dark:text-gray-300'" x-text="r.credit || r.debit || '₦0.00'"></span>
+                      </div>
+                    </template>
+                    <div x-show="!selectedDoc.previewData.rows || !selectedDoc.previewData.rows.length" class="py-2 text-gray-400">No validated transaction preview available.</div>
+                  </div>
+                </div>
+
+                <!-- Primary CTA: Open Document -->
+                <button
+                  type="button"
+                  @click="fullPreviewModalOpen = true"
+                  class="w-full py-2.5 px-4 rounded-xl bg-gray-900 text-white hover:bg-black dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 font-medium text-xs shadow-xs transition flex items-center justify-center gap-2 mb-5"
+                >
+                  <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                  <span>Open document</span>
+                  <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="21" x2="21" y2="3"/>
+                  </svg>
+                </button>
+
+                <!-- Document Details Section (Matching Screenshot) -->
+                <div class="mb-5">
+                  <h5 class="text-xs font-semibold text-gray-900 dark:text-white mb-3">Document details</h5>
+                  <div class="space-y-2.5 text-xs">
+                    <!-- Type -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Type</span>
+                      </div>
+                      <span class="font-medium text-gray-800 dark:text-gray-200" x-text="selectedDoc.type">Bank statement</span>
+                    </div>
+
+                    <!-- Period -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                        <span>Period</span>
+                      </div>
+                      <span class="font-medium text-gray-800 dark:text-gray-200" x-text="selectedDoc.period">Sep 2025</span>
+                    </div>
+
+                    <!-- Source -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                        <span>Source</span>
+                      </div>
+                      <span class="font-medium text-gray-800 dark:text-gray-200" x-text="selectedDoc.source">Manual upload</span>
+                    </div>
+
+                    <!-- Uploaded -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Uploaded</span>
+                      </div>
+                      <span class="font-medium text-gray-800 dark:text-gray-200" x-text="selectedDoc.uploadedFull">Oct 12, 2026 at 10:24 AM</span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2 text-gray-400">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                        <span>Status</span>
+                      </div>
+                      <span
+                        :class="{
+                          'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400': selectedDoc.status === 'Processed',
+                          'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400': selectedDoc.status === 'Needs review',
+                          'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400': selectedDoc.status === 'Processing'
+                        }"
+                        class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                        x-text="selectedDoc.status"
+                      ></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Related Data Section (Matching Screenshot) -->
+                <div class="mb-5 pt-4 border-t border-gray-100 dark:border-gray-800/80">
+                  <h5 class="text-xs font-semibold text-gray-900 dark:text-white mb-3">Related data</h5>
+                  <div class="space-y-2">
+                    
+                    <!-- Extracted Transactions link -->
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-white/2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="size-6 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="16" height="20" x="4" y="2" rx="2"/>
+                            <line x1="8" y1="6" x2="16" y2="6"/>
+                            <line x1="8" y1="10" x2="16" y2="10"/>
+                            <line x1="8" y1="14" x2="12" y2="14"/>
+                          </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate" x-text="selectedDoc.extractedTransactions + ' transactions extracted'">86 transactions extracted</span>
+                      </div>
+                      <a href="transactions.html" class="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 flex items-center gap-1 shrink-0">
+                        <span>View</span>
+                        <span>→</span>
+                      </a>
+                    </div>
+
+                    <!-- Bank Source Account link -->
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-white/2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="size-6 rounded-lg bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400 flex items-center justify-center shrink-0">
+                          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="20" height="14" x="2" y="5" rx="2"/>
+                            <line x1="2" y1="10" x2="22" y2="10"/>
+                          </svg>
+                        </div>
+                        <div class="min-w-0">
+                          <span class="block text-xs font-semibold text-gray-800 dark:text-gray-200 truncate" x-text="selectedDoc.linkedAccount">GTBank (Main Account)</span>
+                          <span class="block text-[10px] text-gray-400 truncate">Source account</span>
+                        </div>
+                      </div>
+                      <a href="integrations.html" class="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 flex items-center gap-1 shrink-0">
+                        <span>View</span>
+                        <span>→</span>
+                      </a>
+                    </div>
+
+                  </div>
+                </div>
+
+                <!-- Bottom Actions: Download & Delete (Matching Screenshot) -->
+                <div class="space-y-2 pt-2">
+                  <button
+                    type="button"
+                    @click="downloadFile(selectedDoc)"
+                    class="w-full py-2.5 px-4 rounded-xl border border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-white/5 text-gray-700 dark:text-gray-200 font-medium text-xs transition flex items-center justify-center gap-2"
+                  >
+                    <svg class="size-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Download</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="deleteFile(selectedDoc.id)"
+                    class="w-full py-2.5 px-4 rounded-xl border border-rose-200/60 hover:bg-rose-50/50 dark:border-rose-900/30 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 font-medium text-xs transition flex items-center justify-center gap-2"
+                  >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                      <line x1="10" y1="11" x2="10" y2="17"/>
+                      <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                    <span>Delete file</span>
+                  </button>
+                </div>
+
+              </div>
+            </template>
+
+          </div>
+
+          <!-- Upload confirmation modal -->
+          <div x-show="uploadConfirmOpen" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+            <div @click.outside="cancelUpload()" class="relative w-full max-w-md rounded-3xl bg-white dark:bg-gray-900 p-6 border border-gray-200 dark:border-gray-800 shadow-2xl">
+              <button type="button" @click="cancelUpload()" class="absolute right-5 top-4 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-xl font-bold">Close</button>
+              <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400">
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6m-3 3 3-3 3 3"/></svg>
+              </div>
+              <h3 class="text-center text-lg font-bold text-gray-900 dark:text-white">Upload this document?</h3>
+              <p class="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">The file will be scanned for transactions and added to your records.</p>
+              <div class="mt-4 max-h-24 overflow-y-auto rounded-xl bg-gray-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+                <template x-for="file in pendingUploadFiles" :key="file.name + file.size"><div class="truncate py-1" x-text="file.name"></div></template>
+              </div>
+              <div class="mt-6 flex gap-3">
+                <button type="button" @click="cancelUpload()" class="flex-1 rounded-xl border border-gray-300 dark:border-gray-700 px-4 py-3 text-xs font-semibold text-gray-700 dark:text-gray-300">Cancel</button>
+                <button type="button" @click="confirmUpload()" class="flex-1 rounded-xl bg-brand-500 hover:bg-brand-600 px-4 py-3 text-xs font-semibold text-white shadow-xs">Continue &amp; Upload</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Document High-Res Modal -->
+          <div
+            x-show="fullPreviewModalOpen"
+            x-cloak
+            class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm"
+          >
+            <div
+              @click.outside="fullPreviewModalOpen = false"
+              class="relative w-full max-w-3xl rounded-3xl bg-white dark:bg-gray-900 p-6 border border-gray-200 dark:border-gray-800 shadow-2xl max-h-[90vh] overflow-y-auto"
+            >
+              <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-1 rounded bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400 font-mono text-xs font-bold uppercase" x-text="selectedDoc?.format"></span>
+                  <h3 class="font-bold text-base text-gray-900 dark:text-white" x-text="selectedDoc?.name"></h3>
+                </div>
+                <button type="button" @click="fullPreviewModalOpen = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl font-bold">×</button>
+              </div>
+
+              <div class="my-6 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-black/50 font-mono text-xs">
+                <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-800">
+                  <div>
+                    <h4 class="font-bold text-sm text-gray-900 dark:text-white" x-text="selectedDoc?.previewData?.institution || selectedDoc?.subtitle"></h4>
+                    <p class="text-gray-500">Document Reference: <span x-text="selectedDoc?.name"></span></p>
+                  </div>
+                  <div class="text-right">
+                    <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" x-text="selectedDoc?.status"></span>
+                  </div>
+                </div>
+
+                <div class="py-4 grid grid-cols-2 gap-4 border-b border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400">
+                  <div>Period: <strong class="text-gray-900 dark:text-white" x-text="selectedDoc?.period"></strong></div>
+                  <div>Size: <strong class="text-gray-900 dark:text-white" x-text="selectedDoc?.size"></strong></div>
+                  <div>Source: <strong class="text-gray-900 dark:text-white" x-text="selectedDoc?.source"></strong></div>
+                  <div>Upload Timestamp: <strong class="text-gray-900 dark:text-white" x-text="selectedDoc?.uploadedFull"></strong></div>
+                </div>
+
+                <div class="pt-4">
+                  <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Extracted Document Data:</h5>
+                  <div class="space-y-1.5">
+                    <template x-for="(row, idx) in (selectedDoc?.previewData?.rows || [])" :key="idx">
+                      <div class="flex justify-between py-1 border-b border-gray-100 dark:border-gray-800/40">
+                        <span x-text="row.date + ' • ' + row.desc"></span>
+                        <span class="font-bold" :class="row.credit ? 'text-emerald-600' : 'text-gray-800 dark:text-gray-200'" x-text="row.credit || row.debit"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" @click="fullPreviewModalOpen = false" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300">Close</button>
+                <button type="button" @click="downloadFile(selectedDoc); fullPreviewModalOpen = false" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-xs">Download Copy</button>
+              </div>
+            </div>
+          </div>
+
+        </main>
+        <!-- ===== MAIN CONTENT END ===== -->
+      </div>
+    </div>
+  </body>
+</html>
